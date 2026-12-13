@@ -60,19 +60,23 @@ class QualifyRuleTest(unittest.TestCase):
         self.assertTrue(due_for_recount(stale, NOW, self.cfg))
 
     def test_late_first_look_uses_the_hourly_rate(self):
-        # 90 minutes, 800 impressions: 800 / 1.5 >= 300. 400 / 1.5 is under 300,
+        # 150 minutes, 800 impressions: 800 / 2.5 >= 300. 400 / 2.5 is under 300,
         # and the post is still inside the late window, so it is rechecked.
-        self.assertEqual(decide_fate(post(90, 800), NOW, self.cfg), "feed")
-        self.assertEqual(decide_fate(post(90, 400), NOW, self.cfg), "recheck")
+        self.assertEqual(decide_fate(post(150, 800), NOW, self.cfg), "feed")
+        self.assertEqual(decide_fate(post(150, 400), NOW, self.cfg), "recheck")
+
+    def test_two_hour_window(self):
+        self.assertEqual(self.cfg["qualify_window_minutes"], 120)
+        self.assertEqual(decide_fate(post(110, 301), NOW, self.cfg), "feed")
 
     def test_older_than_the_late_window_is_never_rechecked(self):
         self.assertGreaterEqual(self.cfg["qualify_late_hours"], 3)
-        old = post(200, 100000)
+        old = post(300, 100000)
         self.assertEqual(decide_fate(old, NOW, self.cfg), "drop")
         self.assertFalse(due_for_recount(old, NOW, self.cfg))
 
     def test_feed_posts_stay_without_another_count(self):
-        kept = post(300, 8000, qualified=True)
+        kept = post(400, 8000, qualified=True)
         self.assertEqual(decide_fate(kept, NOW, self.cfg), "feed")
         self.assertFalse(due_for_recount(kept, NOW, self.cfg))
 

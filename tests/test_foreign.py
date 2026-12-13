@@ -67,5 +67,16 @@ class ForeignTest(unittest.TestCase):
         self.assertEqual(seen["3"], "excluded:foreign")
 
 
+
+
+
+class GofileDomainTest(unittest.TestCase):
+    def test_only_gofile_io(self):
+        from textutil import collect_gofile_links as c
+        self.assertEqual(c({"text": "https://gofile.io/d/x"}), ["https://gofile.io/d/x"])
+        for bad in ("https://gofile.bz/d/x", "gofile.ltd/d/x", "https://gofile.io.ltd/d/x", "mygofile.io/d/x"):
+            self.assertEqual(c({"text": bad}), [], bad)
+
+
 if __name__ == "__main__":
     unittest.main()

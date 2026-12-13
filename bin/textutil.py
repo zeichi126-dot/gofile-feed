@@ -64,7 +64,7 @@ def normalize_gofile(url):
 
 
 # A written gofile.io/path, with or without a scheme. The bare word "gofile" does not match.
-_GOFILE_URL = re.compile(r"(?:https?://|www\.)?gofile\.io/[^\s<>\"']+", re.I)
+_GOFILE_URL = re.compile(r"(?<![\w.-])(?:https?://|www\.)?gofile\.io/[^\s<>\"']+", re.I)
 
 
 def collect_gofile_links(post):

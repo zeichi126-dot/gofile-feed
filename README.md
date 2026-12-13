@@ -71,8 +71,8 @@ calls this run: 3
 | `search_query` | `(url:gofile.io OR "gofile.io/d") -is:retweet` | 検索文。gofile.io の URL だけ。語句だけの gofile は拾わない。通常のリポストは除く |
 | `require_japanese` | `true` | リンク・ハッシュタグ・メンションを除いた本文に日本語が無い投稿を除く。X の `lang` では落とさない |
 | `impression_threshold` | `300` | これより大きい表示回数で採用する |
-| `qualify_window_minutes` | `60` | この経過時間の観測を本判定にする |
-| `qualify_grace_minutes` | `75` | 毎時のずれを許す上限。この中の観測は `> threshold` |
+| `qualify_window_minutes` | `120` | この経過時間の観測を本判定にする |
+| `qualify_grace_minutes` | `135` | 毎時のずれを許す上限。この中の観測は `> threshold` |
 | `qualify_late_hours` | `3` | ここまで 300 以下の投稿を毎時数え直す。超えたら捨てる |
 | `index_lag_hours` | `2` | 検索の `since_id` を水位よりこの時間だけ古くする。遅れて索引された投稿を拾う |
 | `exclude_phrases` | `[]` | 本文・表示名・ハンドルに含まれたら除外する語句。空 |
