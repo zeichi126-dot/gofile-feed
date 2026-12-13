@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "bin"))
 from common import jst_iso, load_config  # noqa: E402
-from decide import classify_post, decide_fate, due_for_recount, page_hit_seen, plan_batches  # noqa: E402
+from decide import classify_post, decide_fate, due_for_recount, handle_found_post, page_hit_seen, plan_batches  # noqa: E402
 from feed import apply_retention  # noqa: E402
 from plan import make_plan, release_stale_paging, search_floor, start_run  # noqa: E402
 from common import snowflake_id_at  # noqa: E402
@@ -265,13 +265,34 @@ class PlanShapeTest(unittest.TestCase):
                  "public_metrics": {"impression_count": 10}}
         self.assertEqual(classify_post(ready, [])[0], "ready")
         missing_entities = {"id": "2", "lang": "ja", "text": "動画 https://t.co/a", "public_metrics": {"impression_count": 10}}
-        self.assertEqual(classify_post(missing_entities, [])[0], "lookup")
+        self.assertEqual(classify_post(missing_entities, [])[0], "no-gofile")
+        word = {"id": "2b", "lang": "ja", "text": "新しいGofile置いた", "public_metrics": {"impression_count": 10}}
+        self.assertEqual(classify_post(word, [])[0], "ready")
+        note = {"id": "2c", "lang": "ja", "text": "長い方", "note_tweet": {"text": "こちら gofile"},
+                "public_metrics": {"impression_count": 10}}
+        self.assertEqual(classify_post(note, [])[0], "ready")
+        quoted = {"id": "2d", "lang": "ja", "text": "見て",
+                  "quoted_status": {"text": "https://gofile.io/d/abc"},
+                  "public_metrics": {"impression_count": 10}}
+        self.assertEqual(classify_post(quoted, [])[0], "ready")
         missing_metrics = {"id": "3", "lang": "ja", "text": "動画 https://gofile.io/d/z"}
         self.assertEqual(classify_post(missing_metrics, [])[0], "lookup")
         literal = {"id": "4", "lang": "ja", "text": "動画 https://gofile.io/d/z", "public_metrics": {"impression_count": 9}}
         self.assertEqual(classify_post(literal, [])[0], "ready")
         self.assertEqual(classify_post({"id": "5", "lang": "ja", "text": "RT @a: https://gofile.io/d/z",
                                         "public_metrics": {"impression_count": 9}}, [])[0], "repost")
+
+    def test_recent_no_gofile_can_be_reopened(self):
+        st, c = state(), cfg()
+        posts, seen = {}, {"77": "no-gofile"}
+        post = {
+            "id": "77", "lang": "ja", "text": "新しい gofile",
+            "created_at": NOW.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+            "public_metrics": {"impression_count": 400},
+            "author_id": "1",
+        }
+        self.assertEqual(handle_found_post(st, posts, seen, post, {"1": {"id": "1", "username": "a", "name": "名"}}, NOW, c, set(seen)), "feed")
+        self.assertIn("77", posts)
 
 
 if __name__ == "__main__":

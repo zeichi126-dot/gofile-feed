@@ -20,7 +20,7 @@
    "last_new": 5,
    "next_search_after": null,
    "paging": null,
-   "query": "(url:gofile.io OR gofile.io/d) -is:retweet",
+   "query": "(gofile OR url:gofile.io) -is:retweet",
    "since_id": "2132140369802563666"
   }
  },
