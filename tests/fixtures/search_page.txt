@@ -1,0 +1,226 @@
+search_posts_all
+Result written to file: /tmp/example-not-a-pointer.txt
+
+{"note": "tool echo, not an x payload"}
+
+{
+  "data": [
+    {
+      "id": "2129000000000000101",
+      "text": "見て https://t.co/aaa\n\n#Gofile\n\n\n終わり  ",
+      "author_id": "42",
+      "created_at": "2026-12-13T08:00:00.000Z",
+      "lang": "ja",
+      "public_metrics": {
+        "impression_count": 8000,
+        "like_count": 10,
+        "retweet_count": 2,
+        "reply_count": 1,
+        "quote_count": 0,
+        "bookmark_count": 3
+      },
+      "entities": {
+        "urls": [
+          {
+            "url": "https://t.co/aaa",
+            "expanded_url": "https://gofile.io/d/Ab12Cd",
+            "display_url": "gofile.io/d/Ab12Cd"
+          }
+        ]
+      }
+    },
+    {
+      "id": "2129000000000000102",
+      "text": "少ない https://t.co/bbb",
+      "author_id": "43",
+      "created_at": "2026-12-13T08:00:00.000Z",
+      "lang": "ja",
+      "public_metrics": {
+        "impression_count": 800,
+        "like_count": 2,
+        "retweet_count": 0,
+        "reply_count": 0,
+        "quote_count": 0,
+        "bookmark_count": 1
+      },
+      "entities": {
+        "urls": [
+          {
+            "url": "https://t.co/bbb",
+            "expanded_url": "https://gofile.io/d/LowOne",
+            "display_url": "gofile.io/d/LowOne"
+          }
+        ]
+      }
+    },
+    {
+      "id": "2129000000000000107",
+      "text": "直リンク https://gofile.io/d/Literal1",
+      "author_id": "44",
+      "created_at": "2026-12-13T08:00:00.000Z",
+      "lang": "ja",
+      "public_metrics": {
+        "impression_count": 9000,
+        "like_count": 20,
+        "retweet_count": 1,
+        "reply_count": 0,
+        "quote_count": 1,
+        "bookmark_count": 4
+      }
+    },
+    {
+      "id": "2129000000000000105",
+      "text": "ちょうど https://t.co/ccc",
+      "author_id": "45",
+      "created_at": "2026-12-13T08:00:00.000Z",
+      "lang": "ja",
+      "public_metrics": {
+        "impression_count": 5000,
+        "like_count": 3,
+        "retweet_count": 0,
+        "reply_count": 0,
+        "quote_count": 0,
+        "bookmark_count": 0
+      },
+      "entities": {
+        "urls": [
+          {
+            "url": "https://t.co/ccc",
+            "expanded_url": "https://gofile.io/d/Edge5000",
+            "display_url": "gofile.io/d/Edge5000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "2129000000000000104",
+      "text": "ロリ動画 https://t.co/ddd",
+      "author_id": "46",
+      "created_at": "2026-12-13T08:00:00.000Z",
+      "lang": "ja",
+      "public_metrics": {
+        "impression_count": 20000,
+        "like_count": 9,
+        "retweet_count": 1,
+        "reply_count": 0,
+        "quote_count": 0,
+        "bookmark_count": 2
+      },
+      "entities": {
+        "urls": [
+          {
+            "url": "https://t.co/ddd",
+            "expanded_url": "https://gofile.io/d/NotThis",
+            "display_url": "gofile.io/d/NotThis"
+          }
+        ]
+      }
+    },
+    {
+      "id": "2129000000000000106",
+      "text": "RT @someone: https://t.co/eee",
+      "author_id": "47",
+      "created_at": "2026-12-13T08:00:00.000Z",
+      "lang": "ja",
+      "public_metrics": {
+        "impression_count": 3000,
+        "like_count": 1,
+        "retweet_count": 0,
+        "reply_count": 0,
+        "quote_count": 0,
+        "bookmark_count": 0
+      },
+      "referenced_posts": [
+        {
+          "type": "reposted",
+          "id": "1"
+        }
+      ]
+    },
+    {
+      "id": "2128955080972083621",
+      "text": "既収集 https://t.co/seed",
+      "author_id": "7",
+      "created_at": "2026-12-13T08:00:00.000Z",
+      "lang": "ja",
+      "public_metrics": {
+        "impression_count": 10000,
+        "like_count": 1,
+        "retweet_count": 0,
+        "reply_count": 0,
+        "quote_count": 0,
+        "bookmark_count": 0
+      },
+      "entities": {
+        "urls": [
+          {
+            "url": "https://t.co/seed",
+            "expanded_url": "https://gofile.io/d/Seeded",
+            "display_url": "gofile.io/d/Seeded"
+          }
+        ]
+      }
+    },
+    {
+      "id": "2129000000000000103",
+      "text": "まだ不明 https://t.co/fff",
+      "author_id": "48",
+      "created_at": "2026-12-13T08:00:00.000Z",
+      "lang": "ja"
+    }
+  ],
+  "includes": {
+    "users": [
+      {
+        "id": "42",
+        "name": "Clip User",
+        "username": "clipuser"
+      },
+      {
+        "id": "43",
+        "name": "Low User",
+        "username": "lowuser"
+      },
+      {
+        "id": "44",
+        "name": "Literal User",
+        "username": "literaluser"
+      },
+      {
+        "id": "45",
+        "name": "Edge User",
+        "username": "edgeuser"
+      },
+      {
+        "id": "46",
+        "name": "Bad User",
+        "username": "baduser"
+      },
+      {
+        "id": "47",
+        "name": "Repost User",
+        "username": "repostuser"
+      },
+      {
+        "id": "7",
+        "name": "Seed User",
+        "username": "shawnandliz20"
+      },
+      {
+        "id": "48",
+        "name": "Need Fetch",
+        "username": "needfetch"
+      }
+    ]
+  },
+  "meta": {
+    "newest_id": "2129000000000000107",
+    "oldest_id": "2128955080972083621",
+    "result_count": 8,
+    "next_token": "SHOULD_NOT_BE_FOLLOWED"
+  }
+}
+
+{"meta": {"result_count": 8}}
+
+X reads left for this user: 28 of 30 this minute, 900 of 1000 today

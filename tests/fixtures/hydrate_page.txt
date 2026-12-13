@@ -1,0 +1,44 @@
+get_posts_by_ids
+
+{
+  "data": [
+    {
+      "id": "2129000000000000201",
+      "text": "追加です https://t.co/hhh\n\n#gofile",
+      "author_id": "42",
+      "created_at": "2026-12-13T08:00:00.000Z",
+      "lang": "ja",
+      "public_metrics": {
+        "impression_count": 6000,
+        "like_count": 4,
+        "retweet_count": 1,
+        "reply_count": 0,
+        "quote_count": 0,
+        "bookmark_count": 2
+      },
+      "entities": {
+        "urls": [
+          {
+            "url": "https://t.co/hhh",
+            "expanded_url": "https://gofile.io/d/Hydrated",
+            "display_url": "gofile.io/d/Hydrated"
+          }
+        ]
+      }
+    }
+  ],
+  "includes": {
+    "users": [
+      {
+        "id": "42",
+        "name": "Clip User",
+        "username": "clipuser"
+      }
+    ]
+  },
+  "meta": {
+    "result_count": 1
+  }
+}
+
+X reads left for this user: 27 of 30 this minute, 899 of 1000 today

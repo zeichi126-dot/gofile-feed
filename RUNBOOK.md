@@ -1,0 +1,81 @@
+# RUNBOOK — 1 時間に 1 回の収集（事前の知識が無いエージェント向け）
+
+目的: `data/gofile-feed.json`（gofile.io へリンクした X の投稿で、表示回数が 5,000 超のもの）を更新し、GitHub へ push する。少なくとも 1 時間に 1 回。
+
+X のデータは **`x` MCP の `CallDynamicTool` だけ** から取る。スクリプトは X を呼ばない。スクリプトが呼び出し計画を出し、あなたが実行し、スクリプトが結果をマージする。キー、トークン、パスワード、Cookie をリポジトリに置かない。gofile.io の URL を開かない。ページもファイルも取得しない。
+
+予算はスクリプトに入っている（UTC の 1 日あたり最大 100 回、アカウントの「今日の残り」が 200 を切る呼び出しはしない、1 ラウンド最大 20 回、その日の残りを残り時間で割った枠）。上書きしない。計画に従う。計画に無い id を、気を利かせて追加で取得しない。25 件に満たない残りは、スクリプトが次の時間まで持っている。
+
+標準エラーの次の行が、その回で使った X の呼び出し回数である。
+
+```text
+calls this run: N
+```
+
+回の途中にも同じ行が出る。その時点までの累計なので、終わりに出た行をその回の消費とする。
+
+## Step 0: リポジトリが無いときだけ（`/workspace/gofile-feed` が無い場合）
+
+```bash
+gh repo clone zeichi126-dot/gofile-feed /workspace/gofile-feed && cd /workspace/gofile-feed \
+ && git config user.name zeichi126-dot \
+ && git config user.email 367127768+zeichi126-dot@users.noreply.github.com
+```
+
+（この環境の `gh` は `zeichi126-dot` でログインしている。状態はすべてリポジトリの中にあるので、取り直しても続きからになる。）
+
+## Step 1: 回を始める（Shell を 1 回）
+
+```bash
+cd /workspace/gofile-feed && git pull -q --rebase --autostash origin main; python3 bin/plan.py --new-run --publish-if-done
+```
+
+JSON が 1 行出る。`{"run_id", "round", "done", "next_step", "calls": [{"call_id","tool","arguments"}, ...]}`。`calls_this_run` は、その時点まで使った回数。
+
+- `"done": true` なら、スクリプトがすでに publish している。この回は終わり。
+- `"calls"` が空で `"wait_seconds"` があるときは、分の上限で止まっている。**60 秒待って** `python3 bin/plan.py` を実行する。`--new-run` は付けない。
+
+## Step 2: 並んだ X の呼び出しを、1 回の並列バッチで実行する
+
+`calls` の **すべて** について、次を呼ぶ。
+
+```text
+CallDynamicTool(namespace="x", toolName=<tool>, arguments=<印字された arguments をそのまま>, write_to_file=true)
+```
+
+同じ並列バッチで全部出す。`arguments` は写すだけ（フィールド、id、トークンを編集しない）。`ids` は配列のまま渡す。25 件を超えて足さない。
+
+各呼び出しは `Result written to file: <path>` を返す。どの path がどの `call_id` かは覚えておく。結果が途中で切れて `Full text:` と書かれていても、スクリプトがたどる。あなたは返ってきた path を渡すだけでよい。
+
+呼び出しがエラーやタイムアウトなら、Step 3 に入れなくてよい。次の計画で出る。
+
+## Step 3: 取り込み（Shell を 1 回）。次のラウンドの計画も出る
+
+```bash
+cd /workspace/gofile-feed && python3 bin/ingest.py --publish-if-done C1=<path> C2=<path> ...
+```
+
+- 標準エラーに要約が 1 行出る（フィードの件数、今日使った回数、今日の残り）。その中の `calls this run: N` が、この回の消費。
+- 標準出力は Step 1 と同じ形の、次の計画。
+  - `"done": false` で `calls` がある: **Step 2** に戻る。call id はラウンドごとに C1 から振り直す。必ず最新の計画の id を使う。
+  - `"done": false` で `calls` が空、`wait_seconds` がある: 60 秒待って `python3 bin/plan.py`（`--new-run` なし）。
+  - `"done": true`: スクリプトがすでに `bin/publish.sh` を実行している（`generated_at` を更新し、検証し、commit し、push する）。**この回は終わり。**
+
+普通の 1 時間は 1 ラウンドで終わることが多い。新しい投稿が 1 ページに収まり、表示回数と gofile の URL が検索結果に付いていれば、追加の `get_posts_by_ids` は出ない。URL か表示回数が欠けた投稿が 25 件たまるか、待ち時間を超えると、次のラウンドか次の時間で 1 回にまとめて取る。
+
+## うまくいかないとき
+
+- 途中で止まった回の終わりには `bash bin/publish.sh` を単体で実行する。フィードの `generated_at` を更新し、検証し、push する。X は呼ばない。
+- `python3 bin/validate.py` が仕様を調べる（問題があると終了コード 1）。
+- 結果ファイルに「X reads left」の行が無いときは、ingest に `--reads-left=<分の残り>/<今日の残り>` を足してよい（任意）。
+- `reads_left_minute` が少ない（10 未満）なら、次のバッチの前に 1 分待つ。計画側も、直近の観測が 1 分以内なら、その残りを超える呼び出しは出さない。
+- 直近の警告は `state/state.json` の `errors`。
+- push が拒否された: `git pull --rebase origin main && git push origin HEAD:main`。
+
+## スクリプトがすること（参照）
+
+- `bin/plan.py`: 1 ラウンドにつき、優先順に次だけを出す。(1) `search_posts_all`。クエリは `url:gofile.io -is:retweet`。`since_id` と `sort_order=recency`、`max_results=25`。`next_token` がある間はページを続けるが、ページ内に既読の id が出た時点で打ち切る。直前の検索の新規が `search_quiet_max_new` 以下なら、`search_quiet_interval_seconds` のあいだ検索自体を出さない。(2) リンクの entities か `public_metrics.impression_count` が欠けている投稿だけ `get_posts_by_ids`。25 件ずつ。25 件未満は、一番古いものが `partial_batch_max_wait_hours` を超えて待つまで出さない。(3) 閾値未満で、年齢の割に表示回数が見込みのある候補だけを、同じ 25 件バッチで数え直す。フィードに入った投稿は初期設定では数え直さない。その時間にこれが何も無ければ呼び出し 0 件で `"done": true`。
+- `bin/ingest.py`: 結果ファイルを読む（切れているときは `Full text:` の先を読む。ファイル内の JSON が複数でも、X の応答らしいものだけマージする）。予算と「X reads left」の行を数える。gofile.io のホストが展開結果か本文にあるものだけ残す。表示回数が閾値を超えたらフィードへ。未満は候補。未成年・盗撮の固定語句と `exclude_phrases` に当たった投稿は本文を残さず、件数だけ増やす。普通のリポストは捨て、引用は残す。削除は `gone: true` で 7 日残す。件数とバイト数の上限を超えたら古いものから外す。`data/gofile-feed.json` を全体書き直す。
+- 状態: `state/state.json`（クエリと `since_id`、予算、実行、保留）、`state/posts.json`（フィードと候補）、`state/seen.json`（見た id 全部。表の 923 件は `seed`）、`state/plan.json`（このラウンドの call_id）。
+
+設定の意味と、読み取りを削っている理由は [README.md](README.md) にある。
