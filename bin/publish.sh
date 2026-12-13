@@ -5,6 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 python3 bin/ingest.py --rebuild
 python3 bin/validate.py
+# Pages files at the repo root (index.html, styles.css, app.js) are not part of
+# the hourly commit, so a feed update cannot overwrite the viewing page.
 git add data state
 if git diff --cached --quiet; then
   echo "nothing changed; not committing"

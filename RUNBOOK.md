@@ -65,7 +65,7 @@ cd /workspace/gofile-feed && python3 bin/ingest.py --publish-if-done C1=<path> C
 
 ## うまくいかないとき
 
-- 途中で止まった回の終わりには `bash bin/publish.sh` を単体で実行する。フィードの `generated_at` を更新し、検証し、push する。X は呼ばない。
+- 途中で止まった回の終わりには `bash bin/publish.sh` を単体で実行する。フィードの `generated_at` を更新し、検証し、`data` と `state` だけを push する。`index.html` などの閲覧ページは触らない。X は呼ばない。
 - `python3 bin/validate.py` が仕様を調べる（問題があると終了コード 1）。
 - 結果ファイルに「X reads left」の行が無いときは、ingest に `--reads-left=<分の残り>/<今日の残り>` を足してよい（任意）。
 - `reads_left_minute` が少ない（10 未満）なら、次のバッチの前に 1 分待つ。計画側も、直近の観測が 1 分以内なら、その残りを超える呼び出しは出さない。
@@ -77,5 +77,7 @@ cd /workspace/gofile-feed && python3 bin/ingest.py --publish-if-done C1=<path> C
 - `bin/plan.py`: 1 ラウンドにつき、優先順に次だけを出す。(1) `search_posts_all`。クエリは `url:gofile.io -is:retweet`。`since_id` と `sort_order=recency`、`max_results=25`。`next_token` がある間はページを続けるが、ページ内に既読の id が出た時点で打ち切る。直前の検索の新規が `search_quiet_max_new` 以下なら、`search_quiet_interval_seconds` のあいだ検索自体を出さない。(2) リンクの entities か `public_metrics.impression_count` が欠けている投稿だけ `get_posts_by_ids`。25 件ずつ。25 件未満は、一番古いものが `partial_batch_max_wait_hours` を超えて待つまで出さない。(3) 閾値未満で、年齢の割に表示回数が見込みのある候補だけを、同じ 25 件バッチで数え直す。フィードに入った投稿は初期設定では数え直さない。その時間にこれが何も無ければ呼び出し 0 件で `"done": true`。
 - `bin/ingest.py`: 結果ファイルを読む（切れているときは `Full text:` の先を読む。ファイル内の JSON が複数でも、X の応答らしいものだけマージする）。予算と「X reads left」の行を数える。gofile.io のホストが展開結果か本文にあるものだけ残す。表示回数が閾値を超えたらフィードへ。未満は候補。未成年・盗撮の固定語句と `exclude_phrases` に当たった投稿は本文を残さず、件数だけ増やす。普通のリポストは捨て、引用は残す。削除は `gone: true` で 7 日残す。件数とバイト数の上限を超えたら古いものから外す。`data/gofile-feed.json` を全体書き直す。
 - 状態: `state/state.json`（クエリと `since_id`、予算、実行、保留）、`state/posts.json`（フィードと候補）、`state/seen.json`（見た id 全部。表の 923 件は `seed`）、`state/plan.json`（このラウンドの call_id）。
+
+閲覧ページはリポジトリ直下の `index.html` です。`bin/publish.sh` は `git add data state` だけなので、このファイルは毎時の更新で上書きされません。
 
 設定の意味と、読み取りを削っている理由は [README.md](README.md) にある。

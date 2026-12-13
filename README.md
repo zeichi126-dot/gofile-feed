@@ -6,7 +6,9 @@ X（旧Twitter）で **gofile.io へのリンクが付いた投稿** のうち�
 
 https://raw.githubusercontent.com/zeichi126-dot/gofile-feed/main/data/gofile-feed.json
 
-このリポジトリは非公開です。ログイン情報、トークン、Cookie は置いていません。gofile.io のページもファイルも開きません（リンクの文字列を見るだけです）。
+画面は GitHub Pages です。 https://zeichi126-dot.github.io/gofile-feed/
+
+`index.html` が同じ場所の `data/gofile-feed.json` を読んで表示します。毎時の `bin/publish.sh` は `data` と `state` だけをコミットするので、閲覧ページは上書きしません。ログイン情報、トークン、Cookie は置いていません。gofile.io のページもファイルも開きません（画面からもリンクしません）。
 
 ## フィードの中身
 

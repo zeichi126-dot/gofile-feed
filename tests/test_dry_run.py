@@ -148,6 +148,12 @@ class RepoSeedTest(unittest.TestCase):
         proc = subprocess.run([PY, "bin/validate.py"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
+    def test_publish_does_not_stage_the_viewing_page(self):
+        with open(os.path.join(ROOT, "bin", "publish.sh"), encoding="utf-8") as f:
+            text = f.read()
+        adds = [line.strip() for line in text.splitlines() if line.strip().startswith("git add")]
+        self.assertEqual(adds, ["git add data state"])
+
     def test_scripts_do_not_fetch_gofile(self):
         for name in os.listdir(os.path.join(ROOT, "bin")):
             if not name.endswith(".py"):

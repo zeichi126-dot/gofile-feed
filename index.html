@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gofile 投稿</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2315803d'/%3E%3Cpath d='M9 16h14M16 9v14' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">G</div>
+        <div>
+          <h1>gofile 投稿</h1>
+          <p class="sub">表示回数が 5,000 を超えた X の投稿です。ここから開けるのは X の投稿だけです。</p>
+          <p class="upd" id="meta"><span>読み込んでいます…</span></p>
+        </div>
+      </div>
+    </header>
+    <div class="ctl">
+      <div class="ctl-b">
+        <label class="f" for="q">検索
+          <input id="q" type="search" placeholder="ユーザー名・本文" autocomplete="off" enterkeyhint="search">
+        </label>
+        <div class="f">並べ替え
+          <div class="ds" id="sortbar" role="group" aria-label="並べ替え"></div>
+        </div>
+      </div>
+    </div>
+    <p class="shown mut" id="shown"></p>
+    <div id="out" aria-live="polite"></div>
+  </div>
+  <button class="topbtn" id="top" type="button" aria-label="上へ">↑</button>
+  <script src="./app.js"></script>
+</body>
+</html>
