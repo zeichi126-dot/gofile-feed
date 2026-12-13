@@ -2,7 +2,7 @@
 
 No network. Callers pass posts that an agent already fetched.
 """
-from common import as_int, jst_iso, parse_iso
+from common import as_int, jst_iso, parse_iso, snowflake_time
 from textutil import exclusion_reason, expand_text, format_text, is_foreign, is_retweet, normalize_text, post_body
 
 
@@ -75,14 +75,13 @@ def counted_age_minutes(post):
 def decide_fate(post, now, cfg):
     """feed, recheck, or drop. Uses numbers already stored. No X call.
 
-    A post already in the feed stays. A new observation qualifies when it is
-    taken at or before qualify_grace_minutes and impressions are over the
-    threshold. The first hour (qualify_window_minutes) is the measurement the
-    grace exists to catch. One recheck is allowed when the only count so far
-    was taken before that hour elapsed. A post first seen after the grace, and
-    a recheck that lands after the grace, qualify only when
-    impressions/age_hours is at least the threshold and the post is still
-    within qualify_late_hours. Anything older that never qualified is drop.
+    A post already in the feed stays. An observation at or before
+    qualify_grace_minutes qualifies when impressions are over the threshold.
+    A later observation, up to qualify_late_hours, qualifies when
+    impressions/age_hours is at least the threshold. Until that age, a post
+    still at or under the threshold is rechecked on every later run. The
+    hourly gap can be 75 minutes, so one look under the threshold is not final.
+    Past qualify_late_hours, it is dropped and not fetched again.
     """
     if post.get("qualified"):
         return "feed"
@@ -91,34 +90,27 @@ def decide_fate(post, now, cfg):
         return "drop"
     late = float(cfg["qualify_late_hours"]) * 60.0
     grace = float(cfg["qualify_grace_minutes"])
-    window = float(cfg["qualify_window_minutes"])
     threshold = cfg["impression_threshold"]
     imp = _has_imp(post)
-    # Judge the snapshot by how old the post was when that count was taken.
     counted = counted_age_minutes(post)
     obs = counted if counted is not None else age
-    rechecks = int(post.get("_rechecks") or 0)
     if imp is not None and obs <= grace and imp > threshold:
         return "feed"
     if imp is not None and grace < obs <= late:
         hours = max(obs / 60.0, 1.0 / 60.0)
         if (imp / hours) >= threshold:
             return "feed"
-        return "drop"
-    if imp is not None and obs > late:
-        return "drop"
-    # The count is early (or missing) and not over the threshold.
-    if age > late or rechecks >= 1:
-        return "drop"
-    if imp is not None and obs >= window and imp <= threshold:
+    if age > late:
         return "drop"
     return "recheck"
 
 
 def due_for_recount(post, now, cfg):
-    """At most one recheck, and only once the post has reached the 1-hour window.
+    """Recheck a below-threshold post on each later run, until the late window.
 
-    Posts already in the feed are not recounted unless recount_qualified is on.
+    A count from the last 30 minutes was taken in this run (search or an
+    earlier round). The next hour retries it. Posts already in the feed are
+    not recounted unless recount_qualified is on.
     """
     if post.get("gone"):
         return False
@@ -131,8 +123,10 @@ def due_for_recount(post, now, cfg):
         return now.timestamp() - (post.get("_counted_ts") or 0) >= interval
     if decide_fate(post, now, cfg) != "recheck":
         return False
-    age = age_minutes(post, now)
-    return age is not None and age >= float(cfg["qualify_window_minutes"])
+    counted = post.get("_counted_ts")
+    if counted and now.timestamp() - float(counted) < 30 * 60:
+        return False
+    return True
 
 
 def plan_batches(ids, batch_size, oldest_wait_hours, max_wait_hours):
@@ -151,18 +145,25 @@ def plan_batches(ids, batch_size, oldest_wait_hours, max_wait_hours):
 
 
 def page_hit_seen(post_ids, seen_ids, since_id):
-    """True when this page has reached posts we already know about.
-
-    search_posts_all with sort_order=recency is newest-first, so a seen id means
-    the next page is older history and is not worth another call.
-    """
+    """True when this page contains an id we have already stored or the since_id floor."""
     seen = set(str(x) for x in seen_ids)
+    if page_reached_since_floor(post_ids, since_id):
+        return True
+    return any(str(pid) in seen for pid in post_ids)
+
+
+def page_reached_since_floor(post_ids, since_id):
+    """True when recency paging has walked back to the since_id sent with the query.
+
+    A seen id newer than that floor does not count. X indexes some posts late,
+    so their ids sit below the newest watermark and show up beside posts we
+    already stored. Those pages are still worth reading.
+    """
     sid = int(since_id) if since_id and str(since_id).isdigit() else None
+    if sid is None:
+        return False
     for pid in post_ids:
-        pid = str(pid)
-        if pid in seen:
-            return True
-        if sid is not None and pid.isdigit() and int(pid) <= sid:
+        if str(pid).isdigit() and int(pid) <= sid:
             return True
     return False
 
@@ -394,7 +395,18 @@ def handle_found_post(st, posts, seen, post, users, now, cfg, before_seen):
         action = refresh_existing(st, posts, seen, post, users, now, cfg)
         _clear_pending(st, pid)
         return action
-    if pid in before_seen or (pid in seen and pid not in posts):
+    # A post dropped while it was still young can show up again when the search
+    # lags behind the watermark. Reopen only that case. Seed, excluded, and
+    # merged ids stay closed.
+    if pid not in posts and seen.get(pid) == "dropped":
+        created = parse_iso(post.get("created_at")) or snowflake_time(pid)
+        late_s = float(cfg["qualify_late_hours"]) * 3600.0
+        if created is not None and (now - created).total_seconds() <= late_s:
+            seen.pop(pid, None)
+        else:
+            _clear_pending(st, pid)
+            return "seen"
+    elif pid in before_seen or (pid in seen and pid not in posts):
         _clear_pending(st, pid)
         return "seen"
     action, info = classify_post(post, cfg["exclude_phrases"], users, cfg)

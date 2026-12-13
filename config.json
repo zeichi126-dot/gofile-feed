@@ -1,10 +1,11 @@
 {
-  "search_query": "url:gofile.io lang:ja -is:retweet",
+  "search_query": "(url:gofile.io OR gofile.io/d) -is:retweet",
   "require_japanese": true,
   "impression_threshold": 300,
   "qualify_window_minutes": 60,
   "qualify_grace_minutes": 75,
-  "qualify_late_hours": 2,
+  "qualify_late_hours": 3,
+  "index_lag_hours": 2,
   "exclude_phrases": [],
   "recount_qualified": false,
   "qualified_recount_interval_seconds": 604800,
@@ -14,8 +15,6 @@
   "batch_size": 25,
   "max_pages_per_run": 30,
   "partial_batch_max_wait_hours": 12,
-  "search_quiet_max_new": 1,
-  "search_quiet_interval_seconds": 3600,
   "bootstrap_lookback_hours": 6,
   "budget": {
     "daily_calls": 360,
