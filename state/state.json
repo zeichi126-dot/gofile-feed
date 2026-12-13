@@ -4,7 +4,7 @@
   "observed_at": "2026-12-13T23:19:42+09:00",
   "reads_left_minute": 27,
   "reads_left_today": 317,
-  "used": 26,
+  "used": 27,
   "utc_day": "2026-12-13"
  },
  "errors": [],
@@ -25,18 +25,23 @@
   }
  },
  "run": {
-  "allowance": 8,
+  "allowance": 40,
   "closed": true,
-  "forward_done": true,
-  "id": "20261213T142023Z-cb021b",
+  "forward_done": false,
+  "id": "20261213T151256Z-76a7ce",
   "new_posts": 0,
-  "pages": 1,
-  "recounted": [],
+  "pages": 0,
+  "recounted": [
+   "2132108916742062394",
+   "2132107440653292017",
+   "2132116057305546769",
+   "2132107870649147640",
+   "2132108552164852194"
+  ],
   "round": 1,
   "search_new": 0,
-  "searched": true,
-  "started_at": "2026-12-13T23:20:23+09:00",
-  "sweep_done": true,
+  "searched": false,
+  "started_at": "2026-12-14T00:12:56+09:00",
   "used": 1
  },
  "stats": {
@@ -81,6 +86,13 @@
     "new_posts": 0,
     "search_new": 0,
     "started_at": "2026-12-13T23:20:23+09:00",
+    "used": 1
+   },
+   {
+    "id": "20261213T151256Z-76a7ce",
+    "new_posts": 0,
+    "search_new": 0,
+    "started_at": "2026-12-14T00:12:56+09:00",
     "used": 1
    }
   ]
