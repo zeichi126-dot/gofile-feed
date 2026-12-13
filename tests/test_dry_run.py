@@ -71,6 +71,8 @@ class DryRunTest(unittest.TestCase):
         self.assertEqual(plan["calls"][0]["tool"], "search_posts_all")
         self.assertNotIn("start_time", plan["calls"][0]["arguments"])
         self.assertEqual(plan["calls"][0]["arguments"]["since_id"], "2128955080972083621")
+        with open(os.path.join(self.tmp, "config.json"), encoding="utf-8") as f:
+            self.assertEqual(plan["calls"][0]["arguments"]["query"], json.load(f)["search_query"])
         self.assertIn("calls this run: 0", planned.stderr)
 
         cid = plan["calls"][0]["call_id"]

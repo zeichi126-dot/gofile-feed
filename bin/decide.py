@@ -3,8 +3,8 @@
 No network. Callers pass posts that an agent already fetched.
 """
 from common import as_int, jst_iso, parse_iso, snowflake_time
-from textutil import (context_text, exclusion_reason, expand_text, format_text, is_foreign, is_retweet,
-                    mentions_gofile, normalize_text, post_body)
+from textutil import (collect_gofile_links, context_text, exclusion_reason, expand_text, format_text,
+                    is_foreign, is_retweet, normalize_text, post_body)
 
 
 def status_url(handle, pid):
@@ -32,9 +32,9 @@ def gofile_links_of(post):
 def classify_post(post, phrases, users=None, cfg=None):
     """What a single payload can support without another X call.
 
-    ready: a gofile mention and impression_count are both present.
-    lookup: the post mentions gofile but the count is missing.
-    no-gofile: nothing in the text, note, quote, or expanded URLs says gofile.
+    ready: a real gofile.io link and impression_count are both present.
+    lookup: a gofile.io link is present but the count is missing.
+    no-gofile: the word gofile appears, but there is no gofile.io URL.
     repost / excluded: do not spend a lookup.
     """
     if is_retweet(post):
@@ -48,7 +48,7 @@ def classify_post(post, phrases, users=None, cfg=None):
         return "excluded", reason
     if is_foreign(post, blob, cfg):
         return "excluded", "foreign"
-    if not mentions_gofile(blob):
+    if not collect_gofile_links(post):
         return "no-gofile", None
     if has_impressions(post):
         return "ready", None
@@ -202,6 +202,9 @@ def apply_metrics(p, post, counted_at):
 def record_from_post(post, users, counted_at):
     text, urls = post_body(post)
     text_raw, links = expand_text(text, urls)
+    for link in collect_gofile_links(post):
+        if link not in links:
+            links.append(link)
     author = author_of(post, users)
     handle = author.get("username") or ""
     created = parse_iso(post.get("created_at")) or counted_at
@@ -223,7 +226,7 @@ def record_from_post(post, users, counted_at):
         "_counted_ts": int(counted_at.timestamp()),
         "gofile_links": links,
         "text_raw": text_raw,
-        "_mentions_gofile": mentions_gofile(context_text(post)) or bool(links),
+        "_mentions_gofile": bool(links),
         "gone": False,
         "url": status_url(handle, pid),
     }
@@ -300,8 +303,7 @@ def accept_ready(st, posts, seen, rec, now, cfg):
     if is_foreign(rec, rec.get("text_raw") or "", cfg):
         remember_excluded(st, posts, seen, pid, "foreign")
         return "excluded"
-    mentioned = rec.get("_mentions_gofile") or mentions_gofile(rec.get("text_raw") or "") or bool(rec.get("gofile_links"))
-    if not mentioned:
+    if not rec.get("gofile_links"):
         posts.pop(pid, None)
         seen[pid] = "no-gofile"
         return "no-gofile"

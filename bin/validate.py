@@ -82,7 +82,7 @@ def main(path=FEED_FILE):
             if isinstance(v, bool) or not isinstance(v, int) or v < 0:
                 e.append(k)
         links = p.get("gofile_links")
-        if not isinstance(links, list) or not all(isinstance(x, str) and is_gofile(x) for x in links):
+        if not isinstance(links, list) or not links or not all(isinstance(x, str) and is_gofile(x) for x in links):
             e.append("gofile_links")
         if not isinstance(p.get("text_raw"), str) or not isinstance(p.get("text"), str):
             e.append("text")
