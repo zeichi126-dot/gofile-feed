@@ -4,7 +4,7 @@
   "observed_at": "2026-12-13T21:22:14+09:00",
   "reads_left_minute": 28,
   "reads_left_today": 391,
-  "used": 16,
+  "used": 22,
   "utc_day": "2026-12-13"
  },
  "errors": [],
@@ -20,7 +20,7 @@
    "next_search_after": null,
    "paging": {
     "newest_id": "2132057143398551762",
-    "next_token": "b26v89c19zqg8o3juzrvjcayuf63pzje7ovirrzf2k8e5",
+    "next_token": "b26v89c19zqg8o3juzrvja5cbsg6wzc9re9xjjv6yd20t",
     "since_id": "2130905132120612915"
    },
    "query": "url:gofile.io -is:retweet",
@@ -30,15 +30,15 @@
  "run": {
   "allowance": 8,
   "closed": true,
-  "id": "20261213T122141Z-fc1246",
+  "id": "20261213T131719Z-e707eb",
   "new_posts": 0,
   "pages": 4,
   "recounted": [],
-  "round": 5,
+  "round": 4,
   "search_new": 68,
   "searched": true,
-  "started_at": "2026-12-13T21:21:41+09:00",
-  "used": 5
+  "started_at": "2026-12-13T22:17:19+09:00",
+  "used": 6
  },
  "stats": {
   "runs": [
@@ -62,6 +62,13 @@
     "search_new": 68,
     "started_at": "2026-12-13T21:21:41+09:00",
     "used": 5
+   },
+   {
+    "id": "20261213T131719Z-e707eb",
+    "new_posts": 0,
+    "search_new": 68,
+    "started_at": "2026-12-13T22:17:19+09:00",
+    "used": 6
    }
   ]
  },
