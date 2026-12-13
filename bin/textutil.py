@@ -63,6 +63,50 @@ def normalize_gofile(url):
     return url
 
 
+_GOFILE_WORD = re.compile(r"gofile", re.I)
+
+
+def mentions_gofile(text):
+    """True if the text says gofile in any form (gofile, gofile.io, #gofile)."""
+    return _GOFILE_WORD.search(text or "") is not None
+
+
+def _add_urls(parts, ents):
+    if not isinstance(ents, dict):
+        return
+    for u in ents.get("urls") or []:
+        if not isinstance(u, dict):
+            continue
+        for key in ("expanded_url", "unwound_url", "display_url", "url"):
+            val = u.get(key)
+            if isinstance(val, str) and val:
+                parts.append(val)
+
+
+def _add_obj_text(parts, obj):
+    if not isinstance(obj, dict):
+        return
+    if isinstance(obj.get("text"), str):
+        parts.append(obj["text"])
+    note = obj.get("note_post") or obj.get("note_tweet") or {}
+    if isinstance(note, dict):
+        if isinstance(note.get("text"), str):
+            parts.append(note["text"])
+        _add_urls(parts, note.get("entities"))
+    _add_urls(parts, obj.get("entities"))
+
+
+def context_text(post):
+    """Post text, note text, quoted text, and expanded URLs, joined for matching."""
+    parts = []
+    _add_obj_text(parts, post)
+    for key in ("quoted_status", "quoted_post", "quoted_tweet"):
+        _add_obj_text(parts, post.get(key))
+    for quoted in post.get("_quoted") or []:
+        _add_obj_text(parts, quoted)
+    return "\n".join(parts)
+
+
 def post_body(post):
     """Prefer the long note text when X returns one. URLs come from its entities."""
     note = post.get("note_post") or post.get("note_tweet") or {}

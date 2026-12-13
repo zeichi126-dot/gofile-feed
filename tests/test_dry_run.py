@@ -89,7 +89,11 @@ class DryRunTest(unittest.TestCase):
         with open(os.path.join(self.tmp, "state", "state.json"), encoding="utf-8") as f:
             st = json.load(f)
         self.assertIsNone(st["queries"]["gofile"]["paging"])
-        self.assertIn("2129000000000000103", st["pending"])
+        # A t.co with no gofile mention is not worth a lookup.
+        self.assertNotIn("2129000000000000103", st["pending"])
+        with open(os.path.join(self.tmp, "state", "seen.json"), encoding="utf-8") as f:
+            seen = json.load(f)
+        self.assertEqual(seen["2129000000000000103"], "no-gofile")
         self.assertGreaterEqual(st["excluded_counts"]["minor"], 1)
         self.assertEqual(st["budget"]["reads_left_today"], 900)
 

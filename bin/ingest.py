@@ -24,6 +24,26 @@ def err(st, msg):
     st["errors"] = (st.get("errors") or [])[-29:] + [{"at": jst_iso(now_utc()), "msg": msg[:500]}]
 
 
+def attach_quoted(post, obj):
+    """Copy quoted tweets from includes onto the post so mention checks can see them."""
+    if not isinstance(post, dict):
+        return post
+    inc = (obj or {}).get("includes") or {}
+    by_id = {}
+    for t in (inc.get("tweets") or []) + (inc.get("posts") or []):
+        if isinstance(t, dict) and t.get("id") is not None:
+            by_id[str(t["id"])] = t
+    found = []
+    for r in (post.get("referenced_tweets") or post.get("referenced_posts") or []):
+        if isinstance(r, dict) and r.get("type") == "quoted":
+            t = by_id.get(str(r.get("id") or ""))
+            if t:
+                found.append(t)
+    if found:
+        post["_quoted"] = found
+    return post
+
+
 def users_of(obj):
     out = {}
     for u in ((obj.get("includes") or {}).get("users") or []):
@@ -98,7 +118,7 @@ def absorb_search(st, posts, seen, obj, now, cfg, spec, run):
     run["pages"] = int(run.get("pages") or 0) + 1
     counts = {}
     for p in data:
-        action = handle_found_post(st, posts, seen, p, users, now, cfg, before)
+        action = handle_found_post(st, posts, seen, attach_quoted(p, obj), users, now, cfg, before)
         counts[action] = counts.get(action, 0) + 1
         if action == "feed" and str(p.get("id")) not in before:
             run["new_posts"] = int(run.get("new_posts") or 0) + 1
@@ -157,13 +177,13 @@ def absorb_lookup(st, posts, seen, obj, now, cfg, spec, run):
         pid = str(p["id"])
         found.add(pid)
         # Pass the seen set so a seed id is not re-emitted if it was batched by mistake.
-        action = handle_found_post(st, posts, seen, p, users, now, cfg, set(seen))
+        action = handle_found_post(st, posts, seen, attach_quoted(p, obj), users, now, cfg, set(seen))
         # A lookup result that still has no gofile link will never gain one by waiting.
         if action == "lookup":
             _clear = st.setdefault("pending", {})
             _clear.pop(pid, None)
             rec = record_from_post(p, users, now)
-            if rec.get("gofile_links"):
+            if rec.get("_mentions_gofile") or rec.get("gofile_links"):
                 action = accept_ready(st, posts, seen, rec, now, cfg)
             else:
                 posts.pop(pid, None)

@@ -37,7 +37,7 @@ class ForeignTest(unittest.TestCase):
         cfg = load_config()
         self.assertTrue(cfg["require_japanese"])
         self.assertNotIn("lang:ja", cfg["search_query"])
-        self.assertIn("url:gofile.io", cfg["search_query"])
+        self.assertIn("(gofile OR url:gofile.io)", cfg["search_query"])
         # X often tags Japanese text as und, qme, zxx, or en. The letters decide.
         self.assertFalse(is_foreign({"lang": "en"}, "日本語です", cfg))
         self.assertFalse(is_foreign({"lang": "und"}, "配布", cfg))

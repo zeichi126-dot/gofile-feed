@@ -1,5 +1,5 @@
 {
-  "search_query": "(url:gofile.io OR gofile.io/d) -is:retweet",
+  "search_query": "(gofile OR url:gofile.io) -is:retweet",
   "require_japanese": true,
   "impression_threshold": 300,
   "qualify_window_minutes": 60,

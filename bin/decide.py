@@ -3,7 +3,8 @@
 No network. Callers pass posts that an agent already fetched.
 """
 from common import as_int, jst_iso, parse_iso, snowflake_time
-from textutil import exclusion_reason, expand_text, format_text, is_foreign, is_retweet, normalize_text, post_body
+from textutil import (context_text, exclusion_reason, expand_text, format_text, is_foreign, is_retweet,
+                    mentions_gofile, normalize_text, post_body)
 
 
 def status_url(handle, pid):
@@ -31,22 +32,25 @@ def gofile_links_of(post):
 def classify_post(post, phrases, users=None, cfg=None):
     """What a single payload can support without another X call.
 
-    ready: both a confirmed gofile.io link and impression_count are present.
-    lookup: one of those is missing, so get_posts_by_ids is the only way.
+    ready: a gofile mention and impression_count are both present.
+    lookup: the post mentions gofile but the count is missing.
+    no-gofile: nothing in the text, note, quote, or expanded URLs says gofile.
     repost / excluded: do not spend a lookup.
     """
     if is_retweet(post):
         return "repost", None
+    blob = context_text(post)
     text, _urls = post_body(post)
     author = author_of(post, users)
     extra = (author.get("name") or "") + "\n" + (author.get("username") or "")
-    reason = exclusion_reason(text, phrases, extra=extra)
+    reason = exclusion_reason(blob, phrases, extra=extra)
     if reason:
         return "excluded", reason
-    if is_foreign(post, text, cfg):
+    if is_foreign(post, blob, cfg):
         return "excluded", "foreign"
-    _raw, links = gofile_links_of(post)
-    if links and has_impressions(post):
+    if not mentions_gofile(blob):
+        return "no-gofile", None
+    if has_impressions(post):
         return "ready", None
     return "lookup", None
 
@@ -219,6 +223,7 @@ def record_from_post(post, users, counted_at):
         "_counted_ts": int(counted_at.timestamp()),
         "gofile_links": links,
         "text_raw": text_raw,
+        "_mentions_gofile": mentions_gofile(context_text(post)) or bool(links),
         "gone": False,
         "url": status_url(handle, pid),
     }
@@ -295,7 +300,8 @@ def accept_ready(st, posts, seen, rec, now, cfg):
     if is_foreign(rec, rec.get("text_raw") or "", cfg):
         remember_excluded(st, posts, seen, pid, "foreign")
         return "excluded"
-    if not rec.get("gofile_links"):
+    mentioned = rec.get("_mentions_gofile") or mentions_gofile(rec.get("text_raw") or "") or bool(rec.get("gofile_links"))
+    if not mentioned:
         posts.pop(pid, None)
         seen[pid] = "no-gofile"
         return "no-gofile"
@@ -398,7 +404,7 @@ def handle_found_post(st, posts, seen, post, users, now, cfg, before_seen):
     # A post dropped while it was still young can show up again when the search
     # lags behind the watermark. Reopen only that case. Seed, excluded, and
     # merged ids stay closed.
-    if pid not in posts and seen.get(pid) == "dropped":
+    if pid not in posts and seen.get(pid) in ("dropped", "no-gofile"):
         created = parse_iso(post.get("created_at")) or snowflake_time(pid)
         late_s = float(cfg["qualify_late_hours"]) * 3600.0
         if created is not None and (now - created).total_seconds() <= late_s:
@@ -419,6 +425,11 @@ def handle_found_post(st, posts, seen, post, users, now, cfg, before_seen):
         remember_excluded(st, posts, seen, pid, info)
         _clear_pending(st, pid)
         return "excluded"
+    if action == "no-gofile":
+        posts.pop(pid, None)
+        seen[pid] = "no-gofile"
+        _clear_pending(st, pid)
+        return "no-gofile"
     if action == "ready":
         action = accept_ready(st, posts, seen, record_from_post(post, users, now), now, cfg)
         _clear_pending(st, pid)
