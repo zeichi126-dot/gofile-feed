@@ -138,6 +138,42 @@ class PlanShapeTest(unittest.TestCase):
         calls, _info = make_plan(arm(st, c), posts, NOW, c)
         self.assertEqual(calls, [])
 
+    def test_hourly_allowance_is_the_run_cap_not_a_slice_of_the_day(self):
+        st, c = state(), cfg()
+        st["budget"]["reads_left_today"] = 900
+        st["budget"]["observed_at"] = jst_iso(NOW)
+        arm(st, c)
+        self.assertEqual(st["run"]["allowance"], c["budget"]["max_calls_per_run"])
+        self.assertGreaterEqual(c["budget"]["daily_calls"], 300)
+        self.assertEqual(c["budget"]["account_reserve"], 200)
+
+    def test_sweep_continues_past_four_pages_while_young(self):
+        st, c = state(), cfg()
+        st["queries"]["gofile"]["paging"] = {"next_token": "TOK", "since_id": "1000", "newest_id": "2000"}
+        arm(st, c)
+        st["run"]["forward_done"] = True
+        st["run"]["pages"] = 4
+        calls, _info = make_plan(st, {}, NOW, c)
+        self.assertEqual(calls[0]["arguments"]["next_token"], "TOK")
+
+    def test_due_rechecks_pack_into_batches_of_25(self):
+        st, c = state(), cfg()
+        st["queries"]["gofile"]["next_search_after"] = "2099-01-01T00:00:00+09:00"
+        posts = {}
+        for i in range(40):
+            posted = NOW - timedelta(minutes=70)
+            counted = posted + timedelta(minutes=20)
+            pid = str(1000 + i)
+            posts[pid] = {
+                "id": pid, "qualified": False, "gone": False, "impressions": 10,
+                "posted_at": jst_iso(posted), "text_raw": "本文" + pid, "name": "", "handle": "a",
+                "_counted_ts": int(counted.timestamp()), "_rechecks": 0,
+            }
+        calls, _info = make_plan(arm(st, c), posts, NOW, c)
+        sizes = [len(call["arguments"]["ids"]) for call in calls]
+        self.assertEqual(sizes, [25, 15])
+        self.assertTrue(all(call["tool"] == "get_posts_by_ids" for call in calls))
+
     def test_one_recheck_is_sent_as_a_short_batch(self):
         st, c = state(), cfg()
         st["queries"]["gofile"]["next_search_after"] = "2099-01-01T00:00:00+09:00"

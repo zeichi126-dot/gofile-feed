@@ -16,7 +16,6 @@ Read-saving rules baked in here:
 - Qualified posts are not recounted unless recount_qualified is true.
 """
 import json
-import math
 import os
 import sys
 import uuid
@@ -38,12 +37,13 @@ COMMON_ARGS = {"post.fields": POST_FIELDS, "expansions": EXPANSIONS, "user.field
 
 
 def start_run(st, now, cfg, cap=None):
-    """Spread today's remaining calls across the hours left. Never force a minimum."""
+    """Allow one hourly run to finish the 2-hour sweep. Do not split the day into tiny slices.
+
+    The daily cap and the 200-read floor still apply. Unused allowance is not filled
+    with extra calls.
+    """
     rem = budget_remaining_today(st, cfg, now)
-    nxt = (now + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
-    hours_left = max(1, math.ceil((nxt - now).total_seconds() / 3600))
-    fair = math.ceil(rem / hours_left) if rem else 0
-    allowance = min(fair, cfg["budget"]["max_calls_per_run"], rem)
+    allowance = min(cfg["budget"]["max_calls_per_run"], rem)
     if cap is not None:
         allowance = min(allowance, cap)
     st["run"] = {

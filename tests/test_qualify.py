@@ -1,4 +1,4 @@
-"""The 1-hour / 500-impression rule, including the single recheck."""
+"""The 1-hour / 300-impression rule, including the single recheck."""
 import os
 import sys
 import unittest
@@ -35,10 +35,11 @@ class QualifyRuleTest(unittest.TestCase):
     def setUp(self):
         self.cfg = load_config()
 
-    def test_over_500_inside_the_grace_qualifies(self):
-        self.assertEqual(decide_fate(post(30, 501), NOW, self.cfg), "feed")
-        self.assertEqual(decide_fate(post(75, 501), NOW, self.cfg), "feed")
-        self.assertEqual(decide_fate(post(60, 500, counted_minutes=60), NOW, self.cfg), "drop")
+    def test_over_300_inside_the_grace_qualifies(self):
+        self.assertEqual(self.cfg["impression_threshold"], 300)
+        self.assertEqual(decide_fate(post(30, 301), NOW, self.cfg), "feed")
+        self.assertEqual(decide_fate(post(75, 301), NOW, self.cfg), "feed")
+        self.assertEqual(decide_fate(post(60, 300, counted_minutes=60), NOW, self.cfg), "drop")
 
     def test_early_low_count_waits_for_one_recheck(self):
         early = post(30, 100, counted_minutes=30)
@@ -48,13 +49,13 @@ class QualifyRuleTest(unittest.TestCase):
         self.assertEqual(decide_fate(due, NOW, self.cfg), "recheck")
         self.assertTrue(due_for_recount(due, NOW, self.cfg))
 
-    def test_a_fair_reading_under_500_is_final(self):
-        seen = post(70, 400, counted_minutes=70)
+    def test_a_fair_reading_at_300_is_final(self):
+        seen = post(70, 300, counted_minutes=70)
         self.assertEqual(decide_fate(seen, NOW, self.cfg), "drop")
         self.assertFalse(due_for_recount(seen, NOW, self.cfg))
 
     def test_late_first_look_uses_the_hourly_rate(self):
-        # 90 minutes, 800 impressions: 800 / 1.5 >= 500.
+        # 90 minutes, 800 impressions: 800 / 1.5 >= 300. 400 / 1.5 is under 300.
         self.assertEqual(decide_fate(post(90, 800), NOW, self.cfg), "feed")
         self.assertEqual(decide_fate(post(90, 400), NOW, self.cfg), "drop")
 

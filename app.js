@@ -1,11 +1,11 @@
 /* Viewing page for data/gofile-feed.json. No gofile.io links are rendered. */
 (function () {
   var SORTS = [
+    { key: "posted_at", label: "投稿日時" },
     { key: "impressions", label: "インプ" },
-    { key: "likes", label: "いいね" },
-    { key: "posted_at", label: "投稿日時" }
+    { key: "likes", label: "いいね" }
   ];
-  var state = { posts: [], generatedAt: "", count: 0, sort: "impressions", dir: "desc", q: "" };
+  var state = { posts: [], generatedAt: "", count: 0, sort: "posted_at", dir: "desc", q: "" };
 
   function el(tag, cls) {
     var node = document.createElement(tag);
@@ -256,7 +256,7 @@
     if (!state.posts.length) {
       title.textContent = "まだ投稿はありません";
       var p = document.createElement("p");
-      p.textContent = "1時間ごとに探しにいきます。投稿から1時間で500インプを超えた投稿が、インプの多い順でここに並びます。";
+      p.textContent = "1時間ごとに探しにいきます。投稿から1時間で300インプを超えた投稿が、新しい順でここに並びます。";
       box.append(title, p);
     } else {
       title.textContent = "一致する投稿がありません";
@@ -271,6 +271,7 @@
     meta();
     sortbar();
     var rows = state.posts.filter(matches).sort(compare);
+    // Every matching entry is drawn. There is no page size.
     var shown = document.getElementById("shown");
     shown.textContent = state.q.trim()
       ? "全 " + fmtNum(state.posts.length) + " 件中 " + fmtNum(rows.length) + " 件"
