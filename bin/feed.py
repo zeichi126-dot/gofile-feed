@@ -3,7 +3,7 @@ import json
 
 from common import FEED_FILE, _atomic_write, jst_iso
 from decide import collapse_text_duplicates, decide_fate, remember_excluded
-from textutil import exclusion_reason, format_text
+from textutil import exclusion_reason, format_text, is_foreign
 
 PUBLIC_KEYS = [
     "id", "url", "handle", "name", "posted_at", "lang", "impressions", "likes", "reposts",
@@ -33,6 +33,9 @@ def apply_retention(st, posts, seen, now, cfg):
                                   extra=(p.get("name") or "") + "\n" + (p.get("handle") or ""))
         if reason:
             remember_excluded(st, posts, seen, pid, reason)
+            continue
+        if is_foreign(p, p.get("text_raw") or "", cfg):
+            remember_excluded(st, posts, seen, pid, "foreign")
             continue
         if p.get("gone"):
             anchor = p.get("_gone_ts") or now.timestamp()

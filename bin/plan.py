@@ -23,7 +23,8 @@ import uuid
 from datetime import timedelta
 
 from common import (PLAN_FILE, Lock, _atomic_write, budget_remaining_today, budget_roll, jst_iso, load_all,
-                    load_config, minute_cap, now_utc, parse_iso, report_calls, save_all, x_time_iso)
+                    load_config, log, minute_cap, now_utc, parse_iso, report_calls, save_all, snowflake_time,
+                    x_time_iso)
 from decide import due_for_recount, plan_batches
 
 # Field lists are JSON arrays, matching fanclip-feed (the same x connector).
@@ -53,6 +54,7 @@ def start_run(st, now, cfg, cap=None):
         "round": 0,
         "pages": 0,
         "searched": False,
+        "forward_done": False,
         "search_new": 0,
         "new_posts": 0,
         "recounted": [],
@@ -61,23 +63,63 @@ def start_run(st, now, cfg, cap=None):
     return st["run"]
 
 
-def want_search(st, run, now, cfg):
-    """'next' to continue a page, 'first' to open a since_id sweep, or None.
+def release_stale_paging(st, now, cfg):
+    """Drop a next_token that is already past the qualify window.
 
-    An in-progress next_token is followed even during a quiet interval.
-    Once the page cap for this run is hit, paging waits until the next run.
+    Recency pages walk backward. Once the newest id on that sweep is older
+    than qualify_late_hours, every following page is older and cannot qualify.
+    Keeping the token also pins since_id, so posts newer than that page are
+    never searched. Move since_id up to the newest id and search forward.
     """
     q = st["queries"]["gofile"]
-    if q.get("paging"):
-        if run.get("pages", 0) >= cfg["max_pages_per_run"]:
+    pg = q.get("paging") or None
+    if not pg:
+        return False
+    oldest = parse_iso(pg.get("oldest_at")) or snowflake_time(pg.get("oldest_id")) or snowflake_time(pg.get("newest_id"))
+    if oldest is None:
+        return False
+    if (now - oldest).total_seconds() <= float(cfg["qualify_late_hours"]) * 3600.0:
+        return False
+    cands = [x for x in (q.get("since_id"), pg.get("newest_id")) if x and str(x).isdigit()]
+    if cands:
+        q["since_id"] = max(cands, key=lambda s: int(s))
+    q["paging"] = None
+    log("stale search page dropped; since_id=%s" % q.get("since_id"))
+    return True
+
+
+def _paging_still_young(paging, now, cfg):
+    oldest = parse_iso((paging or {}).get("oldest_at")) or snowflake_time((paging or {}).get("oldest_id"))
+    if oldest is None:
+        return True
+    return (now - oldest).total_seconds() <= float(cfg["qualify_late_hours"]) * 3600.0
+
+
+def want_search(st, run, now, cfg):
+    """'forward' for posts newer than the watermark, 'next' to finish a young page, or None.
+
+    Each run looks forward first. A saved next_token is only for posts that are
+    still inside the qualify window. An old cursor is not resumed: that walk
+    goes backward and hides posts that arrive while it is in progress.
+    """
+    q = st["queries"]["gofile"]
+    if not run.get("forward_done"):
+        nxt = parse_iso(q.get("next_search_after"))
+        if nxt and now < nxt and not q.get("paging"):
             return None
+        return "forward"
+    if q.get("paging") and run.get("pages", 0) < cfg["max_pages_per_run"] and _paging_still_young(q.get("paging"), now, cfg):
         return "next"
-    if run.get("searched"):
+    return None
+
+
+def _watermark(q):
+    """Newest id we have already covered. The forward search starts after it."""
+    pg = q.get("paging") or {}
+    cands = [x for x in (q.get("since_id"), pg.get("newest_id")) if x and str(x).isdigit()]
+    if not cands:
         return None
-    nxt = parse_iso(q.get("next_search_after"))
-    if nxt and now < nxt:
-        return None
-    return "first"
+    return max(cands, key=lambda s: int(s))
 
 
 def search_arguments(q, kind, now, cfg):
@@ -87,11 +129,13 @@ def search_arguments(q, kind, now, cfg):
         args["next_token"] = pg.get("next_token")
         if pg.get("since_id") or q.get("since_id"):
             args["since_id"] = pg.get("since_id") or q.get("since_id")
-    elif q.get("since_id"):
-        args["since_id"] = q["since_id"]
     else:
-        # Only when the seen set has no watermark at all. Hourly runs send since_id.
-        args["start_time"] = x_time_iso(now - timedelta(hours=cfg["bootstrap_lookback_hours"]))
+        mark = _watermark(q)
+        if mark:
+            args["since_id"] = mark
+        else:
+            # Only when the seen set has no watermark at all. Hourly runs send since_id.
+            args["start_time"] = x_time_iso(now - timedelta(hours=cfg["bootstrap_lookback_hours"]))
     args.update(COMMON_ARGS)
     return args
 
@@ -126,6 +170,7 @@ def make_plan(st, posts, now, cfg):
     if cap_min is not None:
         avail = min(avail, cap_min)
 
+    release_stale_paging(st, now, cfg)
     q = st["queries"]["gofile"]
     desired = []
 
@@ -135,7 +180,8 @@ def make_plan(st, posts, now, cfg):
     mode = want_search(st, run, now, cfg)
     if mode:
         add("search", "search_posts_all", search_arguments(q, mode, now, cfg),
-            query_key="gofile", page=mode, since_id=(q.get("paging") or {}).get("since_id") if mode == "next" else q.get("since_id"))
+            query_key="gofile", page=mode,
+            since_id=(q.get("paging") or {}).get("since_id") if mode == "next" else _watermark(q))
 
     batch = cfg["batch_size"]
     wait_h = cfg["partial_batch_max_wait_hours"]

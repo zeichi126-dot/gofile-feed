@@ -29,7 +29,8 @@ BATCH_HARD_MAX = 25  # search_posts_all / get_posts_by_ids return at most 25
 
 # Fallback when a key is missing from config.json. The file is the source of truth.
 DEFAULTS = {
-    "search_query": "url:gofile.io -is:retweet",
+    "search_query": "url:gofile.io lang:ja -is:retweet",
+    "require_japanese": True,
     "impression_threshold": 500,
     "qualify_window_minutes": 60,
     "qualify_grace_minutes": 75,
@@ -44,7 +45,7 @@ DEFAULTS = {
     "max_pages_per_run": 4,
     "partial_batch_max_wait_hours": 12,
     "search_quiet_max_new": 1,
-    "search_quiet_interval_seconds": 10800,
+    "search_quiet_interval_seconds": 3600,
     "bootstrap_lookback_hours": 6,
     "budget": {
         "daily_calls": 100,
@@ -78,6 +79,18 @@ def parse_iso(s):
     except ValueError:
         s2 = re.sub(r"\.\d+", "", s)
         return datetime.fromisoformat(s2)
+
+
+def snowflake_time(sid):
+    """UTC time encoded in an X post id. Small test ids are not snowflakes."""
+    try:
+        n = int(sid)
+    except (TypeError, ValueError):
+        return None
+    if n < 10**15:
+        return None
+    ms = (n >> 22) + 1288834974657
+    return datetime.fromtimestamp(ms / 1000.0, timezone.utc)
 
 
 def x_time_iso(dt):
@@ -163,6 +176,7 @@ def normalize_config(raw):
             phrases.append(p.strip())
     cfg["exclude_phrases"] = phrases
     cfg["search_query"] = str(cfg.get("search_query") or DEFAULTS["search_query"])
+    cfg["require_japanese"] = bool(cfg.get("require_japanese", True))
     cfg["impression_threshold"] = max(0, int(cfg["impression_threshold"]))
     cfg["qualify_window_minutes"] = max(1.0, float(cfg["qualify_window_minutes"]))
     cfg["qualify_grace_minutes"] = max(cfg["qualify_window_minutes"], float(cfg["qualify_grace_minutes"]))
@@ -213,7 +227,7 @@ def default_state(cfg):
         },
         "run": None,
         "pending": {},
-        "excluded_counts": {"minor": 0, "voyeur": 0, "phrase": 0},
+        "excluded_counts": {"minor": 0, "voyeur": 0, "phrase": 0, "foreign": 0},
         "errors": [],
         "stats": {"runs": []},
     }
@@ -226,7 +240,7 @@ def load_all(cfg=None):
     st.setdefault("errors", [])
     st.setdefault("stats", {"runs": []})
     st.setdefault("excluded_counts", {})
-    for k in ("minor", "voyeur", "phrase"):
+    for k in ("minor", "voyeur", "phrase", "foreign"):
         st["excluded_counts"].setdefault(k, 0)
     st.setdefault("queries", {})
     q = st["queries"].setdefault("gofile", {})

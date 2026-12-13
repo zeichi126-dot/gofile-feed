@@ -3,7 +3,7 @@
 No network. Callers pass posts that an agent already fetched.
 """
 from common import as_int, jst_iso, parse_iso
-from textutil import exclusion_reason, expand_text, format_text, is_retweet, normalize_text, post_body
+from textutil import exclusion_reason, expand_text, format_text, is_foreign, is_retweet, normalize_text, post_body
 
 
 def status_url(handle, pid):
@@ -28,7 +28,7 @@ def gofile_links_of(post):
     return expand_text(text, urls)
 
 
-def classify_post(post, phrases, users=None):
+def classify_post(post, phrases, users=None, cfg=None):
     """What a single payload can support without another X call.
 
     ready: both a confirmed gofile.io link and impression_count are present.
@@ -43,6 +43,8 @@ def classify_post(post, phrases, users=None):
     reason = exclusion_reason(text, phrases, extra=extra)
     if reason:
         return "excluded", reason
+    if is_foreign(post, text, cfg):
+        return "excluded", "foreign"
     _raw, links = gofile_links_of(post)
     if links and has_impressions(post):
         return "ready", None
@@ -289,6 +291,9 @@ def accept_ready(st, posts, seen, rec, now, cfg):
     if reason:
         remember_excluded(st, posts, seen, pid, reason)
         return "excluded"
+    if is_foreign(rec, rec.get("text_raw") or "", cfg):
+        remember_excluded(st, posts, seen, pid, "foreign")
+        return "excluded"
     if not rec.get("gofile_links"):
         posts.pop(pid, None)
         seen[pid] = "no-gofile"
@@ -328,6 +333,9 @@ def refresh_existing(st, posts, seen, post, users, now, cfg):
     reason = exclusion_reason(text or p.get("text_raw") or "", cfg["exclude_phrases"], extra=extra)
     if reason:
         remember_excluded(st, posts, seen, pid, reason)
+        return "excluded"
+    if is_foreign(post, text or p.get("text_raw") or "", cfg):
+        remember_excluded(st, posts, seen, pid, "foreign")
         return "excluded"
     age_before = age_minutes(p, now)
     was_unqualified = not p.get("qualified")
@@ -389,7 +397,7 @@ def handle_found_post(st, posts, seen, post, users, now, cfg, before_seen):
     if pid in before_seen or (pid in seen and pid not in posts):
         _clear_pending(st, pid)
         return "seen"
-    action, info = classify_post(post, cfg["exclude_phrases"], users)
+    action, info = classify_post(post, cfg["exclude_phrases"], users, cfg)
     if action == "repost":
         posts.pop(pid, None)
         seen[pid] = "repost"

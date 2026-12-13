@@ -9,6 +9,7 @@
  },
  "errors": [],
  "excluded_counts": {
+  "foreign": 5,
   "minor": 5,
   "phrase": 0,
   "voyeur": 1
@@ -18,13 +19,9 @@
   "gofile": {
    "last_new": null,
    "next_search_after": null,
-   "paging": {
-    "newest_id": "2132057143398551762",
-    "next_token": "b26v89c19zqg8o3juzrvja5cbsg6wzc9re9xjjv6yd20t",
-    "since_id": "2130905132120612915"
-   },
-   "query": "url:gofile.io -is:retweet",
-   "since_id": "2130905132120612915"
+   "paging": null,
+   "query": "url:gofile.io lang:ja -is:retweet",
+   "since_id": "2132057143398551762"
   }
  },
  "run": {

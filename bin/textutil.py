@@ -168,6 +168,35 @@ def exclusion_reason(text, phrases=None, extra=""):
     return None
 
 
+_JP_RE = re.compile(
+    r"[\u3040-\u309F\u30A0-\u30FF\uFF66-\uFF9D\u4E00-\u9FFF\u3400-\u4DBF\u3005]"
+)
+_MENTION_RE = re.compile(r"@[A-Za-z0-9_]+")
+
+
+def has_japanese(text):
+    """True if hiragana, katakana, or kanji remains after links, tags, and mentions."""
+    text = URL_RE.sub(" ", text or "")
+    text = HASHTAG_ANY_RE.sub(" ", text)
+    text = _MENTION_RE.sub(" ", text)
+    return _JP_RE.search(text) is not None
+
+
+def is_foreign(post, text, cfg=None):
+    """Non-Japanese posts. Missing lang is judged from the characters only.
+
+    A known lang other than ja is foreign even if the text has some kanji.
+    A ja (or missing) lang with no Japanese letters left is also foreign:
+    emoji, Latin, and a bare link do not count.
+    """
+    if cfg is not None and not cfg.get("require_japanese", True):
+        return False
+    lang = str((post or {}).get("lang") or "").strip().lower()
+    if lang and lang != "ja":
+        return True
+    return not has_japanese(text)
+
+
 def is_retweet(post):
     """Plain reposts are out. Quote posts (type quoted) stay."""
     refs = post.get("referenced_posts") or post.get("referenced_tweets") or []
