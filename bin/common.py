@@ -29,12 +29,13 @@ BATCH_HARD_MAX = 25  # search_posts_all / get_posts_by_ids return at most 25
 
 # Fallback when a key is missing from config.json. The file is the source of truth.
 DEFAULTS = {
-    "search_query": "url:gofile.io lang:ja -is:retweet",
+    "search_query": "(url:gofile.io OR gofile.io/d) -is:retweet",
     "require_japanese": True,
     "impression_threshold": 300,
     "qualify_window_minutes": 60,
     "qualify_grace_minutes": 75,
-    "qualify_late_hours": 2,
+    "qualify_late_hours": 3,
+    "index_lag_hours": 2,
     "exclude_phrases": [],
     "recount_qualified": False,
     "qualified_recount_interval_seconds": 604800,
@@ -44,8 +45,6 @@ DEFAULTS = {
     "batch_size": 25,
     "max_pages_per_run": 30,
     "partial_batch_max_wait_hours": 12,
-    "search_quiet_max_new": 1,
-    "search_quiet_interval_seconds": 3600,
     "bootstrap_lookback_hours": 6,
     "budget": {
         "daily_calls": 360,
@@ -79,6 +78,12 @@ def parse_iso(s):
     except ValueError:
         s2 = re.sub(r"\.\d+", "", s)
         return datetime.fromisoformat(s2)
+
+
+def snowflake_id_at(dt):
+    """Smallest X post id whose time is dt. Used to lag since_id."""
+    ms = int(dt.timestamp() * 1000)
+    return (ms - 1288834974657) << 22
 
 
 def snowflake_time(sid):
@@ -181,6 +186,7 @@ def normalize_config(raw):
     cfg["qualify_window_minutes"] = max(1.0, float(cfg["qualify_window_minutes"]))
     cfg["qualify_grace_minutes"] = max(cfg["qualify_window_minutes"], float(cfg["qualify_grace_minutes"]))
     cfg["qualify_late_hours"] = max(cfg["qualify_grace_minutes"] / 60.0, float(cfg["qualify_late_hours"]))
+    cfg["index_lag_hours"] = max(0.5, float(cfg.get("index_lag_hours") or cfg["qualify_late_hours"]))
     cfg["recount_qualified"] = bool(cfg.get("recount_qualified"))
     cfg["qualified_recount_interval_seconds"] = max(0, int(cfg["qualified_recount_interval_seconds"]))
     cfg["gone_keep_days"] = max(0, int(cfg["gone_keep_days"]))
@@ -189,8 +195,6 @@ def normalize_config(raw):
     cfg["batch_size"] = max(1, min(BATCH_HARD_MAX, int(cfg["batch_size"])))
     cfg["max_pages_per_run"] = max(1, int(cfg["max_pages_per_run"]))
     cfg["partial_batch_max_wait_hours"] = max(0, float(cfg["partial_batch_max_wait_hours"]))
-    cfg["search_quiet_max_new"] = max(0, int(cfg["search_quiet_max_new"]))
-    cfg["search_quiet_interval_seconds"] = max(0, int(cfg["search_quiet_interval_seconds"]))
     cfg["bootstrap_lookback_hours"] = max(1, int(cfg["bootstrap_lookback_hours"]))
     b["daily_calls"] = max(0, int(b["daily_calls"]))
     b["max_calls_per_round"] = max(1, min(ROUND_HARD_MAX, int(b["max_calls_per_round"])))

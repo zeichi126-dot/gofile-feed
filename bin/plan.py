@@ -9,8 +9,7 @@ and passes the result files to bin/ingest.py.
 
 Read-saving rules baked in here:
 - since_id search only (start_time is a one-time bootstrap when no id exists).
-- Skip the search when the previous sweep found almost nothing, until the quiet
-  interval passes. An in-progress next_token is still followed.
+- Every run searches forward from since_id. A quiet hour does not skip the search.
 - get_posts_by_ids only for ids that still need it, in batches of 25. A shorter
   batch waits across rounds/runs until partial_batch_max_wait_hours.
 - Qualified posts are not recounted unless recount_qualified is true.
@@ -22,8 +21,8 @@ import uuid
 from datetime import timedelta
 
 from common import (PLAN_FILE, Lock, _atomic_write, budget_remaining_today, budget_roll, jst_iso, load_all,
-                    load_config, log, minute_cap, now_utc, parse_iso, report_calls, save_all, snowflake_time,
-                    x_time_iso)
+                    load_config, log, minute_cap, now_utc, parse_iso, report_calls, save_all, snowflake_id_at,
+                    snowflake_time, x_time_iso)
 from decide import due_for_recount, plan_batches
 
 # Field lists are JSON arrays, matching fanclip-feed (the same x connector).
@@ -103,10 +102,9 @@ def want_search(st, run, now, cfg):
     goes backward and hides posts that arrive while it is in progress.
     """
     q = st["queries"]["gofile"]
+    # One search call per hour is cheap. Skipping it lets posts age out of the
+    # 1-hour qualify window, so a forward search is planned on every run.
     if not run.get("forward_done"):
-        nxt = parse_iso(q.get("next_search_after"))
-        if nxt and now < nxt and not q.get("paging"):
-            return None
         return "forward"
     if q.get("paging") and run.get("pages", 0) < cfg["max_pages_per_run"] and _paging_still_young(q.get("paging"), now, cfg):
         return "next"
@@ -114,12 +112,25 @@ def want_search(st, run, now, cfg):
 
 
 def _watermark(q):
-    """Newest id we have already covered. The forward search starts after it."""
+    """Newest id we have already covered. Stored as since_id; search lags behind it."""
     pg = q.get("paging") or {}
     cands = [x for x in (q.get("since_id"), pg.get("newest_id")) if x and str(x).isdigit()]
     if not cands:
         return None
     return max(cands, key=lambda s: int(s))
+
+
+def search_floor(q, now, cfg):
+    """since_id for this search: the watermark, lagged so late-indexed posts return.
+
+    X sometimes indexes a post after a newer one. A since_id equal to the newest
+    id hides that post forever. The lag is index_lag_hours (default 2).
+    """
+    mark = _watermark(q)
+    if not mark:
+        return None
+    lag = snowflake_id_at(now - timedelta(hours=float(cfg["index_lag_hours"])))
+    return str(min(int(mark), int(lag)))
 
 
 def search_arguments(q, kind, now, cfg):
@@ -130,9 +141,9 @@ def search_arguments(q, kind, now, cfg):
         if pg.get("since_id") or q.get("since_id"):
             args["since_id"] = pg.get("since_id") or q.get("since_id")
     else:
-        mark = _watermark(q)
-        if mark:
-            args["since_id"] = mark
+        floor = search_floor(q, now, cfg)
+        if floor:
+            args["since_id"] = floor
         else:
             # Only when the seen set has no watermark at all. Hourly runs send since_id.
             args["start_time"] = x_time_iso(now - timedelta(hours=cfg["bootstrap_lookback_hours"]))
@@ -181,7 +192,7 @@ def make_plan(st, posts, now, cfg):
     if mode:
         add("search", "search_posts_all", search_arguments(q, mode, now, cfg),
             query_key="gofile", page=mode,
-            since_id=(q.get("paging") or {}).get("since_id") if mode == "next" else _watermark(q))
+            since_id=(q.get("paging") or {}).get("since_id") if mode == "next" else search_floor(q, now, cfg))
 
     batch = cfg["batch_size"]
     wait_h = cfg["partial_batch_max_wait_hours"]

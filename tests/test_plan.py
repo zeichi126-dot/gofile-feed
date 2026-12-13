@@ -9,7 +9,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 from common import jst_iso, load_config  # noqa: E402
 from decide import classify_post, decide_fate, due_for_recount, page_hit_seen, plan_batches  # noqa: E402
 from feed import apply_retention  # noqa: E402
-from plan import make_plan, release_stale_paging, start_run  # noqa: E402
+from plan import make_plan, release_stale_paging, search_floor, start_run  # noqa: E402
+from common import snowflake_id_at  # noqa: E402
 
 UTC = timezone.utc
 NOW = datetime(2026, 12, 13, 12, 0, tzinfo=UTC)
@@ -80,37 +81,34 @@ class PlanShapeTest(unittest.TestCase):
         # 49 ids: one full batch now, 24 held back.
         self.assertEqual([len(b) for b in plan_batches(list(range(49)), 25, 0, 12)], [25])
 
-    def test_pending_under_25_does_not_spend_a_call(self):
+    def test_pending_under_25_does_not_spend_a_lookup(self):
         st, c = state(), cfg()
-        st["queries"]["gofile"]["next_search_after"] = "2099-01-01T00:00:00+09:00"
         st["pending"] = {str(i): {"first_seen": int(NOW.timestamp()), "tries": 0} for i in range(24)}
         calls, info = make_plan(arm(st, c), {}, NOW, c)
-        self.assertEqual(calls, [])
-        self.assertTrue(info["done"])
-        self.assertEqual(info["reason"], "nothing-due")
+        self.assertEqual([call["tool"] for call in calls], ["search_posts_all"])
+        self.assertFalse(info["done"])
 
     def test_pending_of_25_is_one_get_posts_call(self):
         st, c = state(), cfg()
-        st["queries"]["gofile"]["next_search_after"] = "2099-01-01T00:00:00+09:00"
         st["pending"] = {str(100 + i): {"first_seen": int(NOW.timestamp()), "tries": 0} for i in range(25)}
         calls, _info = make_plan(arm(st, c), {}, NOW, c)
-        self.assertEqual(len(calls), 1)
-        self.assertEqual(calls[0]["tool"], "get_posts_by_ids")
-        ids = calls[0]["arguments"]["ids"]
+        lookups = [call for call in calls if call["tool"] == "get_posts_by_ids"]
+        self.assertEqual(len(lookups), 1)
+        ids = lookups[0]["arguments"]["ids"]
         self.assertEqual(len(ids), 25)
         self.assertTrue(all(isinstance(i, str) for i in ids))
+        self.assertEqual(calls[0]["tool"], "search_posts_all")
 
     def test_old_short_pending_is_sent(self):
         st, c = state(), cfg()
-        st["queries"]["gofile"]["next_search_after"] = "2099-01-01T00:00:00+09:00"
         st["pending"] = {"77": {"first_seen": 0, "tries": 0}}
         calls, _info = make_plan(arm(st, c), {}, NOW, c)
-        self.assertEqual(len(calls), 1)
-        self.assertEqual(calls[0]["arguments"]["ids"], ["77"])
+        lookups = [call for call in calls if call["tool"] == "get_posts_by_ids"]
+        self.assertEqual([call["arguments"]["ids"] for call in lookups], [["77"]])
+        self.assertEqual(calls[0]["tool"], "search_posts_all")
 
     def test_qualified_post_is_not_recounted(self):
         st, c = state(), cfg()
-        st["queries"]["gofile"]["next_search_after"] = "2099-01-01T00:00:00+09:00"
         posted = NOW - timedelta(hours=30)
         posts = {"5": {
             "id": "5", "qualified": True, "gone": False, "impressions": 8000,
@@ -118,8 +116,8 @@ class PlanShapeTest(unittest.TestCase):
         }}
         self.assertFalse(due_for_recount(posts["5"], NOW, c))
         calls, info = make_plan(arm(st, c), posts, NOW, c)
-        self.assertEqual(calls, [])
-        self.assertTrue(info["done"])
+        self.assertEqual([call["tool"] for call in calls], ["search_posts_all"])
+        self.assertFalse(info["done"])
 
     def test_hopeless_candidate_is_dropped_without_a_call(self):
         st, c = state(), cfg()
@@ -134,9 +132,8 @@ class PlanShapeTest(unittest.TestCase):
         apply_retention(st, posts, seen, NOW, c)
         self.assertNotIn("8", posts)
         self.assertEqual(seen["8"], "dropped")
-        st["queries"]["gofile"]["next_search_after"] = "2099-01-01T00:00:00+09:00"
         calls, _info = make_plan(arm(st, c), posts, NOW, c)
-        self.assertEqual(calls, [])
+        self.assertEqual([call["tool"] for call in calls], ["search_posts_all"])
 
     def test_hourly_allowance_is_the_run_cap_not_a_slice_of_the_day(self):
         st, c = state(), cfg()
@@ -158,7 +155,6 @@ class PlanShapeTest(unittest.TestCase):
 
     def test_due_rechecks_pack_into_batches_of_25(self):
         st, c = state(), cfg()
-        st["queries"]["gofile"]["next_search_after"] = "2099-01-01T00:00:00+09:00"
         posts = {}
         for i in range(40):
             posted = NOW - timedelta(minutes=70)
@@ -170,13 +166,12 @@ class PlanShapeTest(unittest.TestCase):
                 "_counted_ts": int(counted.timestamp()), "_rechecks": 0,
             }
         calls, _info = make_plan(arm(st, c), posts, NOW, c)
-        sizes = [len(call["arguments"]["ids"]) for call in calls]
-        self.assertEqual(sizes, [25, 15])
-        self.assertTrue(all(call["tool"] == "get_posts_by_ids" for call in calls))
+        lookups = [call for call in calls if call["tool"] == "get_posts_by_ids"]
+        self.assertEqual(calls[0]["tool"], "search_posts_all")
+        self.assertEqual([len(call["arguments"]["ids"]) for call in lookups], [25, 15])
 
     def test_one_recheck_is_sent_as_a_short_batch(self):
         st, c = state(), cfg()
-        st["queries"]["gofile"]["next_search_after"] = "2099-01-01T00:00:00+09:00"
         posted = NOW - timedelta(minutes=70)
         counted = posted + timedelta(minutes=20)
         posts = {"9": {
@@ -187,7 +182,9 @@ class PlanShapeTest(unittest.TestCase):
         self.assertEqual(decide_fate(posts["9"], NOW, c), "recheck")
         self.assertTrue(due_for_recount(posts["9"], NOW, c))
         calls, _info = make_plan(arm(st, c), posts, NOW, c)
-        self.assertEqual([call["arguments"]["ids"] for call in calls], [["9"]])
+        lookups = [call for call in calls if call["tool"] == "get_posts_by_ids"]
+        self.assertEqual(calls[0]["tool"], "search_posts_all")
+        self.assertEqual([call["arguments"]["ids"] for call in lookups], [["9"]])
 
     def test_stale_paging_moves_since_id_forward(self):
         st, c = state("2130905132120612915"), cfg()
@@ -210,12 +207,26 @@ class PlanShapeTest(unittest.TestCase):
         self.assertFalse(page_hit_seen(["30", "25"], set(), "20"))
         self.assertTrue(page_hit_seen(["20"], set(), "20"))
 
-    def test_quiet_interval_skips_search(self):
+    def test_search_floor_lags_behind_a_fresh_watermark(self):
+        st, c = state(), cfg()
+        fresh = str(snowflake_id_at(NOW - timedelta(minutes=10)))
+        st["queries"]["gofile"]["since_id"] = fresh
+        floor = search_floor(st["queries"]["gofile"], NOW, c)
+        self.assertEqual(int(floor), snowflake_id_at(NOW - timedelta(hours=c["index_lag_hours"])))
+        calls, _info = make_plan(arm(st, c), {}, NOW, c)
+        self.assertEqual(calls[0]["arguments"]["since_id"], floor)
+        self.assertNotEqual(calls[0]["arguments"]["since_id"], fresh)
+
+    def test_a_future_quiet_stamp_still_searches(self):
         st, c = state(), cfg()
         st["queries"]["gofile"]["next_search_after"] = jst_iso(NOW + timedelta(hours=2))
+        st["queries"]["gofile"]["last_new"] = 0
         calls, info = make_plan(arm(st, c), {}, NOW, c)
-        self.assertEqual(calls, [])
-        self.assertTrue(info["done"])
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0]["tool"], "search_posts_all")
+        self.assertEqual(calls[0]["arguments"]["since_id"], "1000")
+        self.assertNotIn("next_token", calls[0]["arguments"])
+        self.assertFalse(info["done"])
 
     def test_paging_continues_during_a_quiet_interval(self):
         st, c = state(), cfg()

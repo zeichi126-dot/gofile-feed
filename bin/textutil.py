@@ -183,17 +183,14 @@ def has_japanese(text):
 
 
 def is_foreign(post, text, cfg=None):
-    """Non-Japanese posts. Missing lang is judged from the characters only.
+    """Foreign-looking posts, judged from the letters, not from X's lang tag.
 
-    A known lang other than ja is foreign even if the text has some kanji.
-    A ja (or missing) lang with no Japanese letters left is also foreign:
-    emoji, Latin, and a bare link do not count.
+    X tags Japanese posts as und, zxx, qme, and sometimes en. lang:ja in the
+    search dropped those. A post stays when hiragana, katakana, or kanji
+    remains after links, hashtags, mentions, and emoji are removed.
     """
     if cfg is not None and not cfg.get("require_japanese", True):
         return False
-    lang = str((post or {}).get("lang") or "").strip().lower()
-    if lang and lang != "ja":
-        return True
     return not has_japanese(text)
 
 

@@ -12,7 +12,6 @@ import json
 import os
 import re
 import sys
-from datetime import timedelta
 
 from common import (PLAN_FILE, Lock, budget_roll, jst_iso, load_all, load_config, log, now_utc, parse_iso,
                     read_raw, report_calls, save_all, snowflake_time)
@@ -78,26 +77,19 @@ def finish_sweep(q, run, now, cfg, newest):
     cands = [x for x in (newest, prev) if x and str(x).isdigit()]
     if cands:
         q["since_id"] = max(cands, key=lambda s: int(s))
-    found = int(run.get("search_new") or 0)
-    q["last_new"] = found
-    # A quiet gap longer than the grace window would observe new posts too late
-    # for the 1-hour rule, so the skip cannot exceed that grace.
-    quiet = min(int(cfg["search_quiet_interval_seconds"]), int(float(cfg["qualify_grace_minutes"]) * 60))
-    if found <= cfg["search_quiet_max_new"] and quiet > 0:
-        q["next_search_after"] = jst_iso(now + timedelta(seconds=quiet))
-    else:
-        q["next_search_after"] = None
+    q["last_new"] = int(run.get("search_new") or 0)
+    q["next_search_after"] = None
     run["sweep_done"] = True
 
 
 def absorb_search(st, posts, seen, obj, now, cfg, spec, run):
-    from decide import page_hit_seen
+    from decide import page_reached_since_floor
     data = [p for p in (obj.get("data") or []) if isinstance(p, dict)]
     users = users_of(obj)
     q = st["queries"][spec.get("query_key") or "gofile"]
     ids = [str(p["id"]) for p in data if p.get("id") is not None]
     before = set(seen)
-    hit = page_hit_seen(ids, before, spec.get("since_id") or q.get("since_id"))
+    hit = page_reached_since_floor(ids, spec.get("since_id") or q.get("since_id"))
     new_n = len([i for i in ids if i not in before])
     run["search_new"] = int(run.get("search_new") or 0) + new_n
     run["searched"] = True

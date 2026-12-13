@@ -123,21 +123,20 @@ class DryRunTest(unittest.TestCase):
         self.assertIn("feed OK", checked.stdout)
 
     def test_hydrate_fixture_adds_the_post_when_a_short_batch_is_due(self):
-        # Search is quiet. One id has been waiting long enough that a short
-        # get_posts_by_ids batch is no longer avoidable.
+        # A search is always planned. The waiting id is old enough for a short batch.
         with open(os.path.join(self.tmp, "state", "state.json"), encoding="utf-8") as f:
             st = json.load(f)
-        st["queries"]["gofile"]["next_search_after"] = "2099-01-01T00:00:00+09:00"
         st["pending"] = {"2129000000000000201": {"first_seen": 0, "tries": 0}}
         with open(os.path.join(self.tmp, "state", "state.json"), "w", encoding="utf-8") as f:
             json.dump(st, f)
         planned = run(self.tmp, ["bin/plan.py", "--new-run"])
         self.assertEqual(planned.returncode, 0, planned.stderr)
         plan = json.loads(planned.stdout.strip().splitlines()[-1])
-        self.assertEqual(len(plan["calls"]), 1)
-        self.assertEqual(plan["calls"][0]["tool"], "get_posts_by_ids")
-        self.assertEqual(plan["calls"][0]["arguments"]["ids"], ["2129000000000000201"])
-        cid = plan["calls"][0]["call_id"]
+        self.assertEqual(plan["calls"][0]["tool"], "search_posts_all")
+        lookups = [c for c in plan["calls"] if c["tool"] == "get_posts_by_ids"]
+        self.assertEqual(len(lookups), 1)
+        self.assertEqual(lookups[0]["arguments"]["ids"], ["2129000000000000201"])
+        cid = lookups[0]["call_id"]
         fresh = os.path.join(self.tmp, "hydrate.txt")
         freshen(HYDRATE, fresh)
         ingested = run(self.tmp, ["bin/ingest.py", "%s=%s" % (cid, fresh)])

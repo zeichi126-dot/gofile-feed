@@ -36,8 +36,12 @@ class ForeignTest(unittest.TestCase):
     def test_lang_and_body(self):
         cfg = load_config()
         self.assertTrue(cfg["require_japanese"])
-        self.assertIn("lang:ja", cfg["search_query"])
-        self.assertTrue(is_foreign({"lang": "en"}, "日本語です", cfg))
+        self.assertNotIn("lang:ja", cfg["search_query"])
+        self.assertIn("url:gofile.io", cfg["search_query"])
+        # X often tags Japanese text as und, qme, zxx, or en. The letters decide.
+        self.assertFalse(is_foreign({"lang": "en"}, "日本語です", cfg))
+        self.assertFalse(is_foreign({"lang": "und"}, "配布", cfg))
+        self.assertFalse(is_foreign({"lang": "qme"}, "見て", cfg))
         self.assertTrue(is_foreign({"lang": "ja"}, "only english #gofile", cfg))
         self.assertTrue(is_foreign({"lang": "zxx"}, "#gofile", cfg))
         self.assertFalse(is_foreign({"lang": "ja"}, "配布", cfg))
