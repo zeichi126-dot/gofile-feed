@@ -7,7 +7,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import FEED_FILE, load_config  # noqa: E402
-from textutil import exclusion_reason, format_text, is_gofile  # noqa: E402
+from textutil import exclusion_reason, format_text, is_gofile, normalize_text  # noqa: E402
 
 TS = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+09:00$")
 NUM = re.compile(r"^\d+$")
@@ -95,7 +95,13 @@ def main(path=FEED_FILE):
         why = exclusion_reason(p.get("text_raw") or "", phrases, extra=extra)
         if why:
             e.append("excluded (%s)" % why)
-        unknown = set(p) - set(PUBLIC) - {"batch"}
+        merged = p.get("merged_ids")
+        if merged is not None:
+            if (not isinstance(merged, list) or not merged
+                    or len(merged) != len(set(merged))
+                    or any(not (isinstance(x, str) and NUM.match(x)) or x == p.get("id") or x in ids for x in merged)):
+                e.append("merged_ids")
+        unknown = set(p) - set(PUBLIC) - {"batch", "merged_ids"}
         if unknown:
             e.append("unknown keys %s" % sorted(unknown))
         if "batch" in p and not isinstance(p["batch"], str):
@@ -108,6 +114,18 @@ def main(path=FEED_FILE):
             errs.append("post %s: %s" % (p.get("id"), ", ".join(e)))
             if len(errs) > 40:
                 break
+    norms = {}
+    for p in posts:
+        if not isinstance(p, dict):
+            continue
+        key = normalize_text(p.get("text") or "")
+        if key in norms:
+            errs.append("duplicate text %s and %s" % (norms[key], p.get("id")))
+        else:
+            norms[key] = p.get("id")
+        for mid in p.get("merged_ids") or []:
+            if mid in ids:
+                errs.append("merged id %s is also a post" % mid)
     for x in errs[:40]:
         print("INVALID:", x)
     if errs:

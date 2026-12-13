@@ -2,7 +2,7 @@
 import json
 
 from common import FEED_FILE, _atomic_write, jst_iso
-from decide import is_qualified, remember_excluded, still_viable
+from decide import collapse_text_duplicates, decide_fate, remember_excluded
 from textutil import exclusion_reason, format_text
 
 PUBLIC_KEYS = [
@@ -16,6 +16,9 @@ def public_post(p):
     q["gone"] = bool(p.get("gone"))
     q["gofile_links"] = list(p.get("gofile_links") or [])
     q["text"] = format_text(p.get("text_raw") or "")
+    merged = [str(i) for i in (p.get("merged_ids") or []) if str(i) != str(p.get("id"))]
+    if merged:
+        q["merged_ids"] = merged
     if p.get("batch"):
         q["batch"] = p["batch"]
     return q
@@ -37,22 +40,20 @@ def apply_retention(st, posts, seen, now, cfg):
                 del posts[pid]
                 seen[pid] = "gone-dropped"
             continue
-        p["qualified"] = is_qualified(p, cfg)
-        if p["qualified"]:
+        p["text"] = format_text(p.get("text_raw") or "")
+        fate = decide_fate(p, now, cfg)
+        if fate == "feed":
+            p["qualified"] = True
             seen[pid] = "feed"
-            continue
-        if not still_viable(p, now, cfg):
+        elif fate == "drop":
             del posts[pid]
-            seen[pid] = "dropped"
-            continue
-        seen[pid] = "candidate"
+            if not str(seen.get(pid, "")).startswith("seed"):
+                seen[pid] = "dropped"
+        else:
+            p["qualified"] = False
+            seen[pid] = "recheck"
 
-    cands = [pid for pid, p in posts.items() if not p.get("qualified") and not p.get("gone")]
-    if len(cands) > cfg["max_candidates"]:
-        cands.sort(key=lambda pid: ((posts[pid].get("impressions") or 0), posts[pid].get("posted_at") or ""))
-        for pid in cands[:len(cands) - cfg["max_candidates"]]:
-            del posts[pid]
-            seen[pid] = "dropped"
+    collapse_text_duplicates(posts, seen)
 
     def in_feed(pid):
         p = posts[pid]

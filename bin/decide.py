@@ -3,7 +3,7 @@
 No network. Callers pass posts that an agent already fetched.
 """
 from common import as_int, jst_iso, parse_iso
-from textutil import exclusion_reason, expand_text, format_text, is_retweet, post_body
+from textutil import exclusion_reason, expand_text, format_text, is_retweet, normalize_text, post_body
 
 
 def status_url(handle, pid):
@@ -49,59 +49,88 @@ def classify_post(post, phrases, users=None):
     return "lookup", None
 
 
-def still_viable(post, now, cfg):
-    """Below-threshold posts that still have a realistic chance to cross.
+def _has_imp(post):
+    imp = post.get("impressions")
+    return imp if isinstance(imp, int) and not isinstance(imp, bool) else None
 
-    During the grace window every candidate is kept (impressions have barely
-    started). After that, a post is kept only when its stored impressions are
-    at least growth_keep_ratio of a straight line from 0 up to the threshold
-    at candidate_keep_hours. Posts past that age are dropped. No X call is
-    needed for this check: it uses numbers we already stored.
-    """
-    if post.get("qualified"):
-        return True
+
+def age_minutes(post, now):
     posted = parse_iso(post.get("posted_at"))
     if not posted:
-        return False
-    age_h = (now - posted).total_seconds() / 3600.0
-    if age_h >= float(cfg["candidate_keep_hours"]):
-        return False
-    imp = post.get("impressions")
-    if not isinstance(imp, int) or isinstance(imp, bool):
-        return True
-    if age_h <= float(cfg["growth_grace_hours"]):
-        return True
-    keep_h = float(cfg["candidate_keep_hours"]) or 1.0
-    pace = cfg["impression_threshold"] * (age_h / keep_h)
-    return imp >= pace * float(cfg["growth_keep_ratio"])
+        return None
+    return (now - posted).total_seconds() / 60.0
 
 
-def is_qualified(post, cfg):
-    imp = post.get("impressions")
-    return isinstance(imp, int) and not isinstance(imp, bool) and imp > cfg["impression_threshold"]
+def counted_age_minutes(post):
+    """Age of the post when we last stored impression_count, in minutes."""
+    posted = parse_iso(post.get("posted_at"))
+    ts = post.get("_counted_ts")
+    if not posted or not ts:
+        return None
+    return (float(ts) - posted.timestamp()) / 60.0
+
+
+def decide_fate(post, now, cfg):
+    """feed, recheck, or drop. Uses numbers already stored. No X call.
+
+    A post already in the feed stays. A new observation qualifies when it is
+    taken at or before qualify_grace_minutes and impressions are over the
+    threshold. The first hour (qualify_window_minutes) is the measurement the
+    grace exists to catch. One recheck is allowed when the only count so far
+    was taken before that hour elapsed. A post first seen after the grace, and
+    a recheck that lands after the grace, qualify only when
+    impressions/age_hours is at least the threshold and the post is still
+    within qualify_late_hours. Anything older that never qualified is drop.
+    """
+    if post.get("qualified"):
+        return "feed"
+    age = age_minutes(post, now)
+    if age is None:
+        return "drop"
+    late = float(cfg["qualify_late_hours"]) * 60.0
+    grace = float(cfg["qualify_grace_minutes"])
+    window = float(cfg["qualify_window_minutes"])
+    threshold = cfg["impression_threshold"]
+    imp = _has_imp(post)
+    # Judge the snapshot by how old the post was when that count was taken.
+    counted = counted_age_minutes(post)
+    obs = counted if counted is not None else age
+    rechecks = int(post.get("_rechecks") or 0)
+    if imp is not None and obs <= grace and imp > threshold:
+        return "feed"
+    if imp is not None and grace < obs <= late:
+        hours = max(obs / 60.0, 1.0 / 60.0)
+        if (imp / hours) >= threshold:
+            return "feed"
+        return "drop"
+    if imp is not None and obs > late:
+        return "drop"
+    # The count is early (or missing) and not over the threshold.
+    if age > late or rechecks >= 1:
+        return "drop"
+    if imp is not None and obs >= window and imp <= threshold:
+        return "drop"
+    return "recheck"
 
 
 def due_for_recount(post, now, cfg):
-    """Qualified posts are not recounted unless config turns that on.
+    """At most one recheck, and only once the post has reached the 1-hour window.
 
-    Impressions only grow, so a post already in the feed does not need a fresh
-    count. Candidates are recounted only while still_viable says they can still
-    cross the threshold.
+    Posts already in the feed are not recounted unless recount_qualified is on.
     """
     if post.get("gone"):
         return False
-    if post.get("qualified") or is_qualified(post, cfg):
+    if post.get("qualified"):
         if not cfg.get("recount_qualified"):
             return False
-        interval = cfg["qualified_recount_interval_seconds"]
-    else:
-        if not still_viable(post, now, cfg):
+        interval = int(cfg["qualified_recount_interval_seconds"])
+        if interval <= 0:
             return False
-        interval = cfg["candidate_recount_interval_seconds"]
-    if interval <= 0:
+        return now.timestamp() - (post.get("_counted_ts") or 0) >= interval
+    if decide_fate(post, now, cfg) != "recheck":
         return False
-    counted = post.get("_counted_ts") or 0
-    return now.timestamp() - counted >= interval
+    age = age_minutes(post, now)
+    return age is not None and age >= float(cfg["qualify_window_minutes"])
 
 
 def plan_batches(ids, batch_size, oldest_wait_hours, max_wait_hours):
@@ -208,10 +237,48 @@ def remember_excluded(st, posts, seen, pid, reason):
     seen[pid] = "excluded:" + reason
 
 
+def _norm_of(post):
+    if post.get("norm"):
+        return post["norm"]
+    return normalize_text(post.get("text_raw") or post.get("text") or "")
+
+
+def collapse_text_duplicates(posts, seen):
+    """Fold qualified posts that share a normalized body into one entry.
+
+    The representative is the one with more impressions. Other ids are kept on
+    `merged_ids` and marked seen so they are not collected again. Gone posts
+    are left alone.
+    """
+    groups = {}
+    for pid, post in list(posts.items()):
+        if not post.get("qualified") or post.get("gone"):
+            continue
+        key = _norm_of(post)
+        post["norm"] = key
+        groups.setdefault(key, []).append(pid)
+    for ids in groups.values():
+        if len(ids) < 2:
+            continue
+        ids.sort(key=lambda i: ((posts[i].get("impressions") or 0), posts[i].get("posted_at") or ""), reverse=True)
+        keep = ids[0]
+        merged = list(posts[keep].get("merged_ids") or [])
+        for oid in ids[1:]:
+            for mid in [oid] + list(posts[oid].get("merged_ids") or []):
+                if mid != keep and mid not in merged:
+                    merged.append(mid)
+            posts.pop(oid, None)
+            if not str(seen.get(oid, "")).startswith("seed"):
+                seen[oid] = "merged"
+        posts[keep]["merged_ids"] = merged
+        seen[keep] = "feed"
+
+
 def accept_ready(st, posts, seen, rec, now, cfg):
     """Store a post that already has a gofile link and an impression count.
 
-    Seed ids and anything else already finished are not re-emitted.
+    Seed ids and anything else already finished are not re-emitted. A qualifying
+    post whose normalized text is already in the feed is merged instead.
     """
     pid = str(rec["id"])
     reason = exclusion_reason(
@@ -231,16 +298,24 @@ def accept_ready(st, posts, seen, rec, now, cfg):
     rec = dict(rec)
     rec["id"] = pid
     rec["text"] = format_text(rec.get("text_raw") or "")
-    rec["qualified"] = is_qualified(rec, cfg)
+    rec["norm"] = normalize_text(rec.get("text_raw") or "")
     rec["gone"] = False
     rec.pop("_gone_ts", None)
-    if not rec["qualified"] and not still_viable(rec, now, cfg):
+    fate = decide_fate(rec, now, cfg)
+    if fate == "drop":
         posts.pop(pid, None)
         seen[pid] = "dropped"
         return "dropped"
+    if fate == "recheck":
+        rec["qualified"] = False
+        posts[pid] = rec
+        seen[pid] = "recheck"
+        return "recheck"
+    rec["qualified"] = True
     posts[pid] = rec
-    seen[pid] = "feed" if rec["qualified"] else "candidate"
-    return "feed" if rec["qualified"] else "candidate"
+    seen[pid] = "feed"
+    collapse_text_duplicates(posts, seen)
+    return "merged" if seen.get(pid) == "merged" else "feed"
 
 
 def refresh_existing(st, posts, seen, post, users, now, cfg):
@@ -254,6 +329,8 @@ def refresh_existing(st, posts, seen, post, users, now, cfg):
     if reason:
         remember_excluded(st, posts, seen, pid, reason)
         return "excluded"
+    age_before = age_minutes(p, now)
+    was_unqualified = not p.get("qualified")
     apply_metrics(p, post, now)
     text_raw, links = expand_text(text, urls)
     if links:
@@ -268,18 +345,25 @@ def refresh_existing(st, posts, seen, post, users, now, cfg):
     if post.get("lang"):
         p["lang"] = post["lang"]
     p["text"] = format_text(p.get("text_raw") or "")
+    p["norm"] = normalize_text(p.get("text_raw") or "")
     p["gone"] = False
     p.pop("_gone_ts", None)
-    p["qualified"] = is_qualified(p, cfg)
-    if p["qualified"]:
-        seen[pid] = "feed"
-        return "feed"
-    if not still_viable(p, now, cfg):
+    # The single recheck is the observation taken once the post is an hour old.
+    if was_unqualified and age_before is not None and age_before >= float(cfg["qualify_window_minutes"]):
+        p["_rechecks"] = int(p.get("_rechecks") or 0) + 1
+    fate = decide_fate(p, now, cfg)
+    if fate == "drop":
         posts.pop(pid, None)
         seen[pid] = "dropped"
         return "dropped"
-    seen[pid] = "candidate"
-    return "candidate"
+    if fate == "recheck":
+        p["qualified"] = False
+        seen[pid] = "recheck"
+        return "recheck"
+    p["qualified"] = True
+    seen[pid] = "feed"
+    collapse_text_duplicates(posts, seen)
+    return "merged" if seen.get(pid) == "merged" else "feed"
 
 
 def _clear_pending(st, pid):
@@ -320,5 +404,7 @@ def handle_found_post(st, posts, seen, post, users, now, cfg, before_seen):
         _clear_pending(st, pid)
         return action
     st.setdefault("pending", {})
-    st["pending"].setdefault(pid, {"first_seen": int(now.timestamp()), "tries": 0})
+    slot = st["pending"].setdefault(pid, {"first_seen": int(now.timestamp()), "tries": 0})
+    if post.get("created_at") and not slot.get("created_at"):
+        slot["created_at"] = post.get("created_at")
     return "lookup"

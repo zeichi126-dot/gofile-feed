@@ -102,6 +102,21 @@ def _oldest_wait_hours(stamps, now):
     return max(0.0, (now.timestamp() - min(stamps)) / 3600.0)
 
 
+def _pending_urgent(st, pend_ids, now, cfg):
+    """True when a short hydrate batch must go out before the qualify window closes."""
+    grace_s = float(cfg["qualify_grace_minutes"]) * 60.0
+    window = float(cfg["qualify_window_minutes"])
+    for pid in pend_ids:
+        info = (st.get("pending") or {}).get(pid) or {}
+        created = parse_iso(info.get("created_at"))
+        if created is not None:
+            if (now - created).total_seconds() / 60.0 >= window:
+                return True
+        elif now.timestamp() - (info.get("first_seen") or now.timestamp()) >= grace_s:
+            return True
+    return False
+
+
 def make_plan(st, posts, now, cfg):
     """Choose calls. Does not write files. Returns (calls, info)."""
     run = st.get("run") or start_run(st, now, cfg)
@@ -130,6 +145,9 @@ def make_plan(st, posts, now, cfg):
     ))
     if pend_ids:
         oldest = _oldest_wait_hours([(st["pending"][i] or {}).get("first_seen", now.timestamp()) for i in pend_ids], now)
+        # A post inside the 1-hour window cannot wait hours to fill a batch of 25.
+        if _pending_urgent(st, pend_ids, now, cfg):
+            oldest = max(oldest, wait_h)
         for ids in plan_batches(pend_ids, batch, oldest, wait_h):
             add("hydrate", "get_posts_by_ids", dict({"ids": [str(i) for i in ids]}, **COMMON_ARGS), ids=[str(i) for i in ids])
 
@@ -141,12 +159,18 @@ def make_plan(st, posts, now, cfg):
             continue
         if not due_for_recount(p, now, cfg):
             continue
-        interval = cfg["qualified_recount_interval_seconds"] if (p.get("qualified") or False) else cfg["candidate_recount_interval_seconds"]
-        overdue = now.timestamp() - (p.get("_counted_ts") or 0) - interval
+        if p.get("qualified"):
+            interval = cfg["qualified_recount_interval_seconds"]
+            overdue = now.timestamp() - (p.get("_counted_ts") or 0) - interval
+        else:
+            # Minutes past the 1-hour mark. These cannot sit until a batch of 25 fills.
+            overdue = 10**9
         due.append((overdue, p.get("impressions") or 0, pid))
     due.sort(key=lambda t: (-t[0], -t[1]))
     if due:
         oldest = max(t[0] for t in due) / 3600.0
+        if any(overdue >= 10**9 for overdue, _, _pid in due):
+            oldest = max(oldest, wait_h)
         for ids in plan_batches([pid for _, _, pid in due], batch, oldest, wait_h):
             add("recount", "get_posts_by_ids", dict({"ids": [str(i) for i in ids]}, **COMMON_ARGS), ids=[str(i) for i in ids])
 

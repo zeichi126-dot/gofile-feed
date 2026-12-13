@@ -13,6 +13,7 @@ import unicodedata
 # so a slug cannot trip the filter and a visible URL does not survive into `text`.
 URL_RE = re.compile(r"(?:https?://|www\.)[^\s<>\"']+", re.I)
 HASHTAG_RE = re.compile(r"[#＃]gofile(?![A-Za-z0-9_])", re.I)
+HASHTAG_ANY_RE = re.compile(r"[#＃][^\s#＃]+")
 TRAIL_PUNCT = ".,);:!?\"'」』、。>]"
 
 # Always on. Japanese terms are substrings. Short Latin tokens use a left
@@ -103,6 +104,19 @@ def expand_text(text, url_entities):
     for m in URL_RE.finditer(text):
         add(m.group(0))
     return text, links
+
+
+def normalize_text(text):
+    """Comparison key for text dedupe.
+
+    Links are removed, every hashtag (including #gofile) is ignored, and
+    whitespace collapses to a single space. Case is folded for Latin text.
+    """
+    text = (text or "").replace("\r\n", "\n").replace("\r", "\n")
+    text = URL_RE.sub(" ", text)
+    text = HASHTAG_ANY_RE.sub(" ", text)
+    text = re.sub(r"\s+", " ", text).strip().casefold()
+    return text
 
 
 def format_text(text):

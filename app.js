@@ -106,6 +106,16 @@
     n.textContent = fmtNum(state.count);
     count.appendChild(n);
     box.append(when, count);
+    var extras = 0;
+    state.posts.forEach(function (post) { extras += (post.merged_ids || []).length; });
+    if (extras) {
+      var merged = el("span");
+      merged.append("まとめた投稿 ");
+      var mb = el("b");
+      mb.textContent = fmtNum(extras);
+      merged.appendChild(mb);
+      box.appendChild(merged);
+    }
   }
 
   function sortbar() {
@@ -142,6 +152,11 @@
       var pill = el("span", "pill");
       pill.textContent = "削除";
       td.appendChild(pill);
+    }
+    if (post.merged_ids && post.merged_ids.length) {
+      var note = el("div", "disp mut");
+      note.textContent = "同一本文 " + (post.merged_ids.length + 1) + "件";
+      td.appendChild(note);
     }
     return td;
   }
@@ -241,7 +256,7 @@
     if (!state.posts.length) {
       title.textContent = "まだ投稿はありません";
       var p = document.createElement("p");
-      p.textContent = "1時間ごとに探しにいきます。表示回数が 5,000 を超えた投稿が、インプの多い順でここに並びます。";
+      p.textContent = "1時間ごとに探しにいきます。投稿から1時間で500インプを超えた投稿が、インプの多い順でここに並びます。";
       box.append(title, p);
     } else {
       title.textContent = "一致する投稿がありません";
