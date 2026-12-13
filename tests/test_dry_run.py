@@ -6,11 +6,23 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SEARCH = os.path.join(ROOT, "tests", "fixtures", "search_page.txt")
 HYDRATE = os.path.join(ROOT, "tests", "fixtures", "hydrate_page.txt")
 PY = sys.executable
+
+
+def freshen(src, dest):
+    """Move fixture timestamps to 30 minutes ago so the 1-hour rule still applies."""
+    created = datetime.now(timezone.utc) - timedelta(minutes=30)
+    stamp = created.strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    with open(src, encoding="utf-8") as f:
+        text = f.read().replace("2026-12-13T08:00:00.000Z", stamp)
+    with open(dest, "w", encoding="utf-8") as f:
+        f.write(text)
+    return created.astimezone(timezone(timedelta(hours=9))).strftime("%Y-%m-%dT%H:%M:%S+09:00")
 
 
 def run(root, args):
@@ -62,7 +74,9 @@ class DryRunTest(unittest.TestCase):
         self.assertIn("calls this run: 0", planned.stderr)
 
         cid = plan["calls"][0]["call_id"]
-        ingested = run(self.tmp, ["bin/ingest.py", "%s=%s" % (cid, SEARCH)])
+        fresh = os.path.join(self.tmp, "search.txt")
+        posted = freshen(SEARCH, fresh)
+        ingested = run(self.tmp, ["bin/ingest.py", "%s=%s" % (cid, fresh)])
         self.assertEqual(ingested.returncode, 0, ingested.stderr)
         self.assertIn("calls this run: 1", ingested.stderr)
         nxt = json.loads(ingested.stdout.strip().splitlines()[-1])
@@ -82,7 +96,10 @@ class DryRunTest(unittest.TestCase):
         with open(os.path.join(self.tmp, "data", "gofile-feed.json"), encoding="utf-8") as f:
             feed = json.load(f)
         ids = [p["id"] for p in feed["posts"]]
-        self.assertEqual(ids, ["2129000000000000107", "2129000000000000101"])
+        self.assertEqual(ids, [
+            "2129000000000000107", "2129000000000000105",
+            "2129000000000000102", "2129000000000000101",
+        ])
         by_id = {p["id"]: p for p in feed["posts"]}
         post = by_id["2129000000000000101"]
         self.assertEqual(post["text"], "見て\n\n終わり\n\n#gofile")
@@ -92,11 +109,11 @@ class DryRunTest(unittest.TestCase):
         self.assertEqual(post["impressions"], 8000)
         self.assertEqual(post["handle"], "clipuser")
         self.assertEqual(post["url"], "https://x.com/clipuser/status/2129000000000000101")
-        self.assertEqual(post["posted_at"], "2026-12-13T17:00:00+09:00")
+        self.assertEqual(post["posted_at"], posted)
         self.assertFalse(post["gone"])
         self.assertEqual(by_id["2129000000000000107"]["text"], "直リンク\n\n#gofile")
         for banned in ("2128955080972083621", "2129000000000000104", "2129000000000000106",
-                       "2129000000000000105", "2129000000000000102", "2129000000000000103"):
+                       "2129000000000000103"):
             self.assertNotIn(banned, ids)
         blob = json.dumps(feed, ensure_ascii=False)
         self.assertNotIn("ロリ", blob)
@@ -121,7 +138,9 @@ class DryRunTest(unittest.TestCase):
         self.assertEqual(plan["calls"][0]["tool"], "get_posts_by_ids")
         self.assertEqual(plan["calls"][0]["arguments"]["ids"], ["2129000000000000201"])
         cid = plan["calls"][0]["call_id"]
-        ingested = run(self.tmp, ["bin/ingest.py", "%s=%s" % (cid, HYDRATE)])
+        fresh = os.path.join(self.tmp, "hydrate.txt")
+        freshen(HYDRATE, fresh)
+        ingested = run(self.tmp, ["bin/ingest.py", "%s=%s" % (cid, fresh)])
         self.assertEqual(ingested.returncode, 0, ingested.stderr)
         self.assertIn("calls this run: 1", ingested.stderr)
         with open(os.path.join(self.tmp, "data", "gofile-feed.json"), encoding="utf-8") as f:
@@ -144,7 +163,6 @@ class RepoSeedTest(unittest.TestCase):
         with open(os.path.join(ROOT, "state", "state.json"), encoding="utf-8") as f:
             st = json.load(f)
         self.assertEqual(st["queries"]["gofile"]["since_id"], max(seeds, key=lambda s: int(s)))
-        self.assertIsNone(st["queries"]["gofile"]["paging"])
         proc = subprocess.run([PY, "bin/validate.py"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 

@@ -30,17 +30,15 @@ BATCH_HARD_MAX = 25  # search_posts_all / get_posts_by_ids return at most 25
 # Fallback when a key is missing from config.json. The file is the source of truth.
 DEFAULTS = {
     "search_query": "url:gofile.io -is:retweet",
-    "impression_threshold": 5000,
+    "impression_threshold": 500,
+    "qualify_window_minutes": 60,
+    "qualify_grace_minutes": 75,
+    "qualify_late_hours": 2,
     "exclude_phrases": [],
-    "candidate_keep_hours": 72,
-    "candidate_recount_interval_seconds": 43200,
-    "growth_grace_hours": 6,
-    "growth_keep_ratio": 0.4,
     "recount_qualified": False,
     "qualified_recount_interval_seconds": 604800,
     "gone_keep_days": 7,
     "max_posts": 20000,
-    "max_candidates": 2000,
     "max_feed_bytes": 19_500_000,
     "batch_size": 25,
     "max_pages_per_run": 4,
@@ -166,15 +164,13 @@ def normalize_config(raw):
     cfg["exclude_phrases"] = phrases
     cfg["search_query"] = str(cfg.get("search_query") or DEFAULTS["search_query"])
     cfg["impression_threshold"] = max(0, int(cfg["impression_threshold"]))
-    cfg["candidate_keep_hours"] = max(1, float(cfg["candidate_keep_hours"]))
-    cfg["candidate_recount_interval_seconds"] = max(0, int(cfg["candidate_recount_interval_seconds"]))
-    cfg["growth_grace_hours"] = max(0, float(cfg["growth_grace_hours"]))
-    cfg["growth_keep_ratio"] = min(1.0, max(0.0, float(cfg["growth_keep_ratio"])))
+    cfg["qualify_window_minutes"] = max(1.0, float(cfg["qualify_window_minutes"]))
+    cfg["qualify_grace_minutes"] = max(cfg["qualify_window_minutes"], float(cfg["qualify_grace_minutes"]))
+    cfg["qualify_late_hours"] = max(cfg["qualify_grace_minutes"] / 60.0, float(cfg["qualify_late_hours"]))
     cfg["recount_qualified"] = bool(cfg.get("recount_qualified"))
     cfg["qualified_recount_interval_seconds"] = max(0, int(cfg["qualified_recount_interval_seconds"]))
     cfg["gone_keep_days"] = max(0, int(cfg["gone_keep_days"]))
     cfg["max_posts"] = max(1, int(cfg["max_posts"]))
-    cfg["max_candidates"] = max(0, int(cfg["max_candidates"]))
     cfg["max_feed_bytes"] = max(1000, int(cfg["max_feed_bytes"]))
     cfg["batch_size"] = max(1, min(BATCH_HARD_MAX, int(cfg["batch_size"])))
     cfg["max_pages_per_run"] = max(1, int(cfg["max_pages_per_run"]))

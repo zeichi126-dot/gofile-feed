@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "bin"))
 from common import jst_iso, load_config  # noqa: E402
-from decide import classify_post, due_for_recount, page_hit_seen, plan_batches, still_viable  # noqa: E402
+from decide import classify_post, decide_fate, due_for_recount, page_hit_seen, plan_batches  # noqa: E402
 from feed import apply_retention  # noqa: E402
 from plan import make_plan, start_run  # noqa: E402
 
@@ -130,7 +130,7 @@ class PlanShapeTest(unittest.TestCase):
             "_counted_ts": int((NOW - timedelta(hours=30)).timestamp()),
         }}
         seen = {"8": "candidate"}
-        self.assertFalse(still_viable(posts["8"], NOW, c))
+        self.assertEqual(decide_fate(posts["8"], NOW, c), "drop")
         apply_retention(st, posts, seen, NOW, c)
         self.assertNotIn("8", posts)
         self.assertEqual(seen["8"], "dropped")
@@ -138,21 +138,20 @@ class PlanShapeTest(unittest.TestCase):
         calls, _info = make_plan(arm(st, c), posts, NOW, c)
         self.assertEqual(calls, [])
 
-    def test_viable_candidate_can_be_recounted_in_a_batch(self):
+    def test_one_recheck_is_sent_as_a_short_batch(self):
         st, c = state(), cfg()
         st["queries"]["gofile"]["next_search_after"] = "2099-01-01T00:00:00+09:00"
-        posted = NOW - timedelta(hours=24)
-        # Due by 13h, which is past partial_batch_max_wait_hours, so a short batch is allowed.
-        counted = NOW - timedelta(hours=12 + 13)
+        posted = NOW - timedelta(minutes=70)
+        counted = posted + timedelta(minutes=20)
         posts = {"9": {
-            "id": "9", "qualified": False, "gone": False, "impressions": 4000,
+            "id": "9", "qualified": False, "gone": False, "impressions": 100,
             "posted_at": jst_iso(posted), "text_raw": "普通", "name": "", "handle": "a",
-            "_counted_ts": int(counted.timestamp()),
+            "_counted_ts": int(counted.timestamp()), "_rechecks": 0,
         }}
-        self.assertTrue(still_viable(posts["9"], NOW, c))
+        self.assertEqual(decide_fate(posts["9"], NOW, c), "recheck")
         self.assertTrue(due_for_recount(posts["9"], NOW, c))
         calls, _info = make_plan(arm(st, c), posts, NOW, c)
-        self.assertEqual([c["arguments"]["ids"] for c in calls], [["9"]])
+        self.assertEqual([call["arguments"]["ids"] for call in calls], [["9"]])
 
     def test_page_of_seen_ids_stops_pagination(self):
         self.assertTrue(page_hit_seen(["30", "10"], {"10"}, "20"))

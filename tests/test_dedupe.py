@@ -5,7 +5,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "bin"))
-from common import load_config  # noqa: E402
+from common import jst_iso, load_config  # noqa: E402
 from decide import accept_ready, handle_found_post  # noqa: E402
 
 NOW = datetime(2026, 12, 13, 9, 0, tzinfo=timezone.utc)
@@ -49,8 +49,8 @@ class DedupeTest(unittest.TestCase):
         self.assertEqual(self.posts["10"]["impressions"], 9000)
 
     def test_two_ids_both_kept(self):
-        accept_ready(self.st, self.posts, self.seen, rec("10", 8000), NOW, self.cfg)
-        accept_ready(self.st, self.posts, self.seen, rec("11", 7000), NOW, self.cfg)
+        accept_ready(self.st, self.posts, self.seen, rec("10", 8000, "ひとつめ"), NOW, self.cfg)
+        accept_ready(self.st, self.posts, self.seen, rec("11", 7000, "ふたつめ"), NOW, self.cfg)
         self.assertEqual(set(self.posts), {"10", "11"})
 
     def test_seed_is_not_emitted(self):
@@ -83,9 +83,16 @@ class DedupeTest(unittest.TestCase):
         self.assertEqual(self.st["excluded_counts"]["minor"], 1)
         self.assertEqual(self.posts, {})
 
-    def test_under_threshold_is_one_candidate_not_a_feed_post(self):
-        self.assertEqual(accept_ready(self.st, self.posts, self.seen, rec("12", 5000), NOW, self.cfg), "candidate")
-        self.assertEqual(accept_ready(self.st, self.posts, self.seen, rec("13", 5001), NOW, self.cfg), "feed")
+    def test_over_500_within_the_hour_is_in_the_feed(self):
+        young = NOW - timedelta(minutes=30)
+        low = rec("12", 400)
+        low["posted_at"] = jst_iso(young)
+        low["_counted_ts"] = int(NOW.timestamp())
+        high = rec("13", 501, "別の本文")
+        high["posted_at"] = jst_iso(young)
+        high["_counted_ts"] = int(NOW.timestamp())
+        self.assertEqual(accept_ready(self.st, self.posts, self.seen, low, NOW, self.cfg), "recheck")
+        self.assertEqual(accept_ready(self.st, self.posts, self.seen, high, NOW, self.cfg), "feed")
         self.assertFalse(self.posts["12"]["qualified"])
         self.assertTrue(self.posts["13"]["qualified"])
 
