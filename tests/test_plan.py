@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 from common import jst_iso, load_config  # noqa: E402
 from decide import classify_post, decide_fate, due_for_recount, page_hit_seen, plan_batches  # noqa: E402
 from feed import apply_retention  # noqa: E402
-from plan import make_plan, start_run  # noqa: E402
+from plan import make_plan, release_stale_paging, start_run  # noqa: E402
 
 UTC = timezone.utc
 NOW = datetime(2026, 12, 13, 12, 0, tzinfo=UTC)
@@ -153,6 +153,22 @@ class PlanShapeTest(unittest.TestCase):
         calls, _info = make_plan(arm(st, c), posts, NOW, c)
         self.assertEqual([call["arguments"]["ids"] for call in calls], [["9"]])
 
+    def test_stale_paging_moves_since_id_forward(self):
+        st, c = state("2130905132120612915"), cfg()
+        # Newest id from the real stuck cursor (19:16 JST). Three hours later it is past the window.
+        later = NOW + timedelta(hours=3)
+        st["queries"]["gofile"]["paging"] = {
+            "next_token": "OLD",
+            "since_id": "2130905132120612915",
+            "newest_id": "2132057143398551762",
+        }
+        self.assertTrue(release_stale_paging(st, later, c))
+        self.assertIsNone(st["queries"]["gofile"]["paging"])
+        self.assertEqual(st["queries"]["gofile"]["since_id"], "2132057143398551762")
+        calls, _info = make_plan(arm(st, c), {}, later, c)
+        self.assertNotIn("next_token", calls[0]["arguments"])
+        self.assertEqual(calls[0]["arguments"]["since_id"], "2132057143398551762")
+
     def test_page_of_seen_ids_stops_pagination(self):
         self.assertTrue(page_hit_seen(["30", "10"], {"10"}, "20"))
         self.assertFalse(page_hit_seen(["30", "25"], set(), "20"))
@@ -169,7 +185,9 @@ class PlanShapeTest(unittest.TestCase):
         st, c = state(), cfg()
         st["queries"]["gofile"]["next_search_after"] = jst_iso(NOW + timedelta(hours=2))
         st["queries"]["gofile"]["paging"] = {"next_token": "TOK", "since_id": "1000", "newest_id": "2000"}
-        calls, _info = make_plan(arm(st, c), {}, NOW, c)
+        arm(st, c)
+        st["run"]["forward_done"] = True
+        calls, _info = make_plan(st, {}, NOW, c)
         self.assertEqual(len(calls), 1)
         self.assertEqual(calls[0]["arguments"]["next_token"], "TOK")
         self.assertEqual(calls[0]["arguments"]["since_id"], "1000")
@@ -195,17 +213,17 @@ class PlanShapeTest(unittest.TestCase):
         self.assertEqual(info["wait_seconds"], 60)
 
     def test_ready_search_post_does_not_need_a_lookup(self):
-        ready = {"id": "1", "text": "a https://t.co/a",
+        ready = {"id": "1", "lang": "ja", "text": "動画 https://t.co/a",
                  "entities": {"urls": [{"url": "https://t.co/a", "expanded_url": "https://gofile.io/d/z"}]},
                  "public_metrics": {"impression_count": 10}}
         self.assertEqual(classify_post(ready, [])[0], "ready")
-        missing_entities = {"id": "2", "text": "a https://t.co/a", "public_metrics": {"impression_count": 10}}
+        missing_entities = {"id": "2", "lang": "ja", "text": "動画 https://t.co/a", "public_metrics": {"impression_count": 10}}
         self.assertEqual(classify_post(missing_entities, [])[0], "lookup")
-        missing_metrics = {"id": "3", "text": "https://gofile.io/d/z"}
+        missing_metrics = {"id": "3", "lang": "ja", "text": "動画 https://gofile.io/d/z"}
         self.assertEqual(classify_post(missing_metrics, [])[0], "lookup")
-        literal = {"id": "4", "text": "https://gofile.io/d/z", "public_metrics": {"impression_count": 9}}
+        literal = {"id": "4", "lang": "ja", "text": "動画 https://gofile.io/d/z", "public_metrics": {"impression_count": 9}}
         self.assertEqual(classify_post(literal, [])[0], "ready")
-        self.assertEqual(classify_post({"id": "5", "text": "RT @a: https://gofile.io/d/z",
+        self.assertEqual(classify_post({"id": "5", "lang": "ja", "text": "RT @a: https://gofile.io/d/z",
                                         "public_metrics": {"impression_count": 9}}, [])[0], "repost")
 
 

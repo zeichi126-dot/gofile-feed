@@ -162,7 +162,7 @@ class RepoSeedTest(unittest.TestCase):
         self.assertEqual(seen["2128955080972083621"], "seed")
         with open(os.path.join(ROOT, "state", "state.json"), encoding="utf-8") as f:
             st = json.load(f)
-        self.assertEqual(st["queries"]["gofile"]["since_id"], max(seeds, key=lambda s: int(s)))
+        self.assertGreaterEqual(int(st["queries"]["gofile"]["since_id"]), int(max(seeds, key=lambda s: int(s))))
         proc = subprocess.run([PY, "bin/validate.py"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 

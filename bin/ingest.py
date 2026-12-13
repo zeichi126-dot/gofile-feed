@@ -14,8 +14,8 @@ import re
 import sys
 from datetime import timedelta
 
-from common import (PLAN_FILE, Lock, budget_roll, jst_iso, load_all, load_config, log, now_utc, read_raw,
-                    report_calls, save_all)
+from common import (PLAN_FILE, Lock, budget_roll, jst_iso, load_all, load_config, log, now_utc, parse_iso,
+                    read_raw, report_calls, save_all, snowflake_time)
 from decide import handle_found_post, record_from_post, accept_ready
 from feed import build_feed
 
@@ -41,6 +41,36 @@ def _newest_id(ids, meta):
     return max(cands, key=lambda s: int(s))
 
 
+def _post_time(post):
+    created = parse_iso(post.get("created_at"))
+    if created is not None:
+        return created
+    return snowflake_time(post.get("id"))
+
+
+def page_reached_old_posts(data, now, cfg):
+    """True when this recency page has reached posts too old to qualify."""
+    late = float(cfg["qualify_late_hours"]) * 3600.0
+    oldest = None
+    reached = False
+    for post in data or []:
+        created = _post_time(post)
+        if created is None:
+            continue
+        if oldest is None or created < oldest:
+            oldest = created
+        if (now - created).total_seconds() > late:
+            reached = True
+    return reached, oldest
+
+
+def _oldest_id(ids):
+    nums = [i for i in ids if str(i).isdigit()]
+    if not nums:
+        return None
+    return min(nums, key=lambda s: int(s))
+
+
 def finish_sweep(q, run, now, cfg, newest):
     """The page reached seen posts, or the API has no next page. Stop paging."""
     q["paging"] = None
@@ -50,8 +80,11 @@ def finish_sweep(q, run, now, cfg, newest):
         q["since_id"] = max(cands, key=lambda s: int(s))
     found = int(run.get("search_new") or 0)
     q["last_new"] = found
-    if found <= cfg["search_quiet_max_new"]:
-        q["next_search_after"] = jst_iso(now + timedelta(seconds=cfg["search_quiet_interval_seconds"]))
+    # A quiet gap longer than the grace window would observe new posts too late
+    # for the 1-hour rule, so the skip cannot exceed that grace.
+    quiet = min(int(cfg["search_quiet_interval_seconds"]), int(float(cfg["qualify_grace_minutes"]) * 60))
+    if found <= cfg["search_quiet_max_new"] and quiet > 0:
+        q["next_search_after"] = jst_iso(now + timedelta(seconds=quiet))
     else:
         q["next_search_after"] = None
     run["sweep_done"] = True
@@ -68,6 +101,8 @@ def absorb_search(st, posts, seen, obj, now, cfg, spec, run):
     new_n = len([i for i in ids if i not in before])
     run["search_new"] = int(run.get("search_new") or 0) + new_n
     run["searched"] = True
+    if spec.get("page") in ("forward", "first", None):
+        run["forward_done"] = True
     run["pages"] = int(run.get("pages") or 0) + 1
     counts = {}
     for p in data:
@@ -83,13 +118,25 @@ def absorb_search(st, posts, seen, obj, now, cfg, spec, run):
     newest = _newest_id(ids, meta)
     if spec.get("page") == "next":
         newest = (q.get("paging") or {}).get("newest_id") or newest
-    # An empty page or a page that touched already-seen ids ends the sweep.
-    # Following next_token past that point re-reads history.
-    if hit or not token or not data:
+    too_old, oldest_at = page_reached_old_posts(data, now, cfg)
+    # A forward look that finds nothing must not throw away a still-young cursor.
+    if spec.get("page") in ("forward", "first") and not data and q.get("paging") and not too_old:
+        log("search page: 0 posts; keeping the young cursor")
+        return counts
+    # Recency order: once a page contains a post older than the qualify window,
+    # every later page is older and cannot qualify. Stop, and move since_id up
+    # to the newest id so the next hour searches forward instead of backward.
+    if hit or not token or not data or too_old:
         finish_sweep(q, run, now, cfg, newest if spec.get("page") != "next" else ((q.get("paging") or {}).get("newest_id") or newest))
     else:
-        q["paging"] = {"next_token": token, "since_id": spec.get("since_id") or q.get("since_id"), "newest_id": newest}
-    log("search page: %d posts, %d new, hit_seen=%s, %s" % (len(ids), new_n, hit, counts))
+        q["paging"] = {
+            "next_token": token,
+            "since_id": spec.get("since_id") or q.get("since_id"),
+            "newest_id": newest,
+            "oldest_id": _oldest_id(ids),
+            "oldest_at": jst_iso(oldest_at) if oldest_at else None,
+        }
+    log("search page: %d posts, %d new, hit_seen=%s, too_old=%s, %s" % (len(ids), new_n, hit, too_old, counts))
     return counts
 
 
@@ -212,6 +259,8 @@ def main():
                 run["round"] = int(run.get("round") or 0) + 1
             st["run"] = run or None
 
+        from plan import release_stale_paging
+        release_stale_paging(st, now, cfg)
         n_posts, size = build_feed(st, posts, seen, now, cfg)
         cands = sum(1 for p in posts.values() if not p.get("qualified") and not p.get("gone"))
         log("summary: files %d, feed %d posts (%.1f KB), pending %d, candidates %d, excluded %s, today %d/%d, reads left today %s"
