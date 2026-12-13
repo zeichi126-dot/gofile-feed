@@ -266,9 +266,11 @@ class PlanShapeTest(unittest.TestCase):
         self.assertEqual(classify_post(ready, [])[0], "ready")
         missing_entities = {"id": "2", "lang": "ja", "text": "動画 https://t.co/a", "public_metrics": {"impression_count": 10}}
         self.assertEqual(classify_post(missing_entities, [])[0], "no-gofile")
-        word = {"id": "2b", "lang": "ja", "text": "新しいGofile置いた", "public_metrics": {"impression_count": 10}}
-        self.assertEqual(classify_post(word, [])[0], "ready")
-        note = {"id": "2c", "lang": "ja", "text": "長い方", "note_tweet": {"text": "こちら gofile"},
+        word = {"id": "2b", "lang": "ja", "text": "gofileってみんな知ってる？", "public_metrics": {"impression_count": 10}}
+        self.assertEqual(classify_post(word, [])[0], "no-gofile")
+        written = {"id": "2b2", "lang": "ja", "text": "こちら gofile.io/d/abc", "public_metrics": {"impression_count": 10}}
+        self.assertEqual(classify_post(written, [])[0], "ready")
+        note = {"id": "2c", "lang": "ja", "text": "長い方", "note_tweet": {"text": "こちら https://gofile.io/d/note"},
                 "public_metrics": {"impression_count": 10}}
         self.assertEqual(classify_post(note, [])[0], "ready")
         quoted = {"id": "2d", "lang": "ja", "text": "見て",
@@ -286,7 +288,7 @@ class PlanShapeTest(unittest.TestCase):
         st, c = state(), cfg()
         posts, seen = {}, {"77": "no-gofile"}
         post = {
-            "id": "77", "lang": "ja", "text": "新しい gofile",
+            "id": "77", "lang": "ja", "text": "新しい gofile.io/d/reopen",
             "created_at": NOW.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
             "public_metrics": {"impression_count": 400},
             "author_id": "1",

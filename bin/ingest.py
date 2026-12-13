@@ -183,7 +183,7 @@ def absorb_lookup(st, posts, seen, obj, now, cfg, spec, run):
             _clear = st.setdefault("pending", {})
             _clear.pop(pid, None)
             rec = record_from_post(p, users, now)
-            if rec.get("_mentions_gofile") or rec.get("gofile_links"):
+            if rec.get("gofile_links"):
                 action = accept_ready(st, posts, seen, rec, now, cfg)
             else:
                 posts.pop(pid, None)

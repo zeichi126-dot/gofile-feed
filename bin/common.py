@@ -29,7 +29,7 @@ BATCH_HARD_MAX = 25  # search_posts_all / get_posts_by_ids return at most 25
 
 # Fallback when a key is missing from config.json. The file is the source of truth.
 DEFAULTS = {
-    "search_query": "(gofile OR url:gofile.io) -is:retweet",
+    "search_query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
     "require_japanese": True,
     "impression_threshold": 300,
     "qualify_window_minutes": 60,

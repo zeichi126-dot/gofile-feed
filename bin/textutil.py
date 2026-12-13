@@ -63,12 +63,54 @@ def normalize_gofile(url):
     return url
 
 
-_GOFILE_WORD = re.compile(r"gofile", re.I)
+# A written gofile.io/path, with or without a scheme. The bare word "gofile" does not match.
+_GOFILE_URL = re.compile(r"(?:https?://|www\.)?gofile\.io/[^\s<>\"']+", re.I)
 
 
-def mentions_gofile(text):
-    """True if the text says gofile in any form (gofile, gofile.io, #gofile)."""
-    return _GOFILE_WORD.search(text or "") is not None
+def collect_gofile_links(post):
+    """Real gofile.io URLs from the post, its note, a quoted post, and expanded URLs.
+
+    A mention of the word gofile, or a #gofile tag, is not a link.
+    """
+    links = []
+    seen = set()
+
+    def add(url):
+        raw = clean_url(url or "")
+        if raw.lower().startswith("gofile.io/"):
+            raw = "https://" + raw
+        n = normalize_gofile(raw)
+        if n and n not in seen:
+            seen.add(n)
+            links.append(n)
+
+    def walk(obj):
+        if not isinstance(obj, dict):
+            return
+        texts = []
+        if isinstance(obj.get("text"), str):
+            texts.append(obj["text"])
+        note = obj.get("note_post") or obj.get("note_tweet") or {}
+        if isinstance(note, dict) and isinstance(note.get("text"), str):
+            texts.append(note["text"])
+        for text in texts:
+            for m in _GOFILE_URL.finditer(text):
+                add(m.group(0))
+        for ents in (obj.get("entities"), note.get("entities") if isinstance(note, dict) else None):
+            if not isinstance(ents, dict):
+                continue
+            for u in ents.get("urls") or []:
+                if not isinstance(u, dict):
+                    continue
+                add(u.get("expanded_url") or u.get("unwound_url") or "")
+
+    walk(post)
+    for key in ("quoted_status", "quoted_post", "quoted_tweet"):
+        walk(post.get(key) if isinstance(post, dict) else None)
+    if isinstance(post, dict):
+        for quoted in post.get("_quoted") or []:
+            walk(quoted)
+    return links
 
 
 def _add_urls(parts, ents):
