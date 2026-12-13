@@ -31,7 +31,7 @@ BATCH_HARD_MAX = 25  # search_posts_all / get_posts_by_ids return at most 25
 DEFAULTS = {
     "search_query": "url:gofile.io lang:ja -is:retweet",
     "require_japanese": True,
-    "impression_threshold": 500,
+    "impression_threshold": 300,
     "qualify_window_minutes": 60,
     "qualify_grace_minutes": 75,
     "qualify_late_hours": 2,
@@ -42,15 +42,15 @@ DEFAULTS = {
     "max_posts": 20000,
     "max_feed_bytes": 19_500_000,
     "batch_size": 25,
-    "max_pages_per_run": 4,
+    "max_pages_per_run": 30,
     "partial_batch_max_wait_hours": 12,
     "search_quiet_max_new": 1,
     "search_quiet_interval_seconds": 3600,
     "bootstrap_lookback_hours": 6,
     "budget": {
-        "daily_calls": 100,
+        "daily_calls": 360,
         "max_calls_per_round": 20,
-        "max_calls_per_run": 12,
+        "max_calls_per_run": 40,
         "account_reserve": 200,
     },
 }
