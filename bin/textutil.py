@@ -1,0 +1,162 @@
+"""Text formatting, gofile link extraction, and exclusion rules.
+
+Safety exclusions are hard-coded on purpose. They are not read from config.json
+and cannot be turned off by editing that file. exclude_phrases is the only
+user-editable phrase list, and it starts empty.
+
+This module never fetches a URL. gofile.io is recognized by host name only.
+"""
+import re
+import unicodedata
+
+# URLs are removed from the formatted text and ignored by the safety matcher
+# so a slug cannot trip the filter and a visible URL does not survive into `text`.
+URL_RE = re.compile(r"(?:https?://|www\.)[^\s<>\"']+", re.I)
+HASHTAG_RE = re.compile(r"[#＃]gofile(?![A-Za-z0-9_])", re.I)
+TRAIL_PUNCT = ".,);:!?\"'」』、。>]"
+
+# Always on. Japanese terms are substrings. Short Latin tokens use a left
+# boundary so "folklore" / "JCB" do not match, while "lolita" / "children" do.
+_MINOR = [
+    re.compile("炉"),
+    re.compile("ロリ"),
+    re.compile("制服"),
+    re.compile("学校"),
+    re.compile("中学"),
+    re.compile("小学"),
+    re.compile("未成年"),
+    re.compile(r"(?<![A-Za-z])JK(?![A-Za-z])", re.I),
+    re.compile(r"(?<![A-Za-z])JC(?![A-Za-z])", re.I),
+    re.compile(r"(?<![A-Za-z])loli", re.I),
+    re.compile(r"(?<![A-Za-z])underage", re.I),
+    re.compile(r"(?<![A-Za-z])child", re.I),
+]
+_VOYEUR = [
+    re.compile("逆さ"),  # also covers 逆さ鳥 and 逆さ撮り
+    re.compile("盗撮"),
+    re.compile(r"(?<![A-Za-z])upskirt", re.I),
+    re.compile(r"hidden[\s_\-]*cam", re.I),
+]
+
+
+def clean_url(url):
+    return (url or "").strip().rstrip(TRAIL_PUNCT)
+
+
+def is_gofile(url):
+    url = clean_url(url)
+    if url.lower().startswith("www."):
+        url = "https://" + url
+    m = re.match(r"https?://([^/]+)", url, re.I)
+    if not m:
+        return False
+    return m.group(1).lower() in ("gofile.io", "www.gofile.io")
+
+
+def normalize_gofile(url):
+    url = clean_url(url)
+    if url.lower().startswith("www."):
+        url = "https://" + url
+    if not is_gofile(url):
+        return None
+    return url
+
+
+def post_body(post):
+    """Prefer the long note text when X returns one. URLs come from its entities."""
+    note = post.get("note_post") or post.get("note_tweet") or {}
+    if isinstance(note, dict) and note.get("text"):
+        ents = note.get("entities") or {}
+        urls = list(ents.get("urls") or [])
+        if not urls:
+            urls = list(((post.get("entities") or {}).get("urls")) or [])
+        return note["text"], urls
+    ents = post.get("entities") or {}
+    return post.get("text") or "", list(ents.get("urls") or [])
+
+
+def expand_text(text, url_entities):
+    """Replace t.co with expanded_url. Return (text_raw, gofile_links).
+
+    Does not HTTP-fetch anything. A gofile link counts only when the expanded
+    URL or the visible text already names the gofile.io host.
+    """
+    text = text or ""
+    links = []
+    seen = set()
+
+    def add(url):
+        n = normalize_gofile(url)
+        if n and n not in seen:
+            seen.add(n)
+            links.append(n)
+
+    for u in url_entities or []:
+        if not isinstance(u, dict):
+            continue
+        short = u.get("url") or ""
+        exp = u.get("expanded_url") or u.get("unwound_url") or ""
+        if short and exp and short in text:
+            text = text.replace(short, exp)
+        if exp:
+            add(exp)
+    for m in URL_RE.finditer(text):
+        add(m.group(0))
+    return text, links
+
+
+def format_text(text):
+    """Build the feed `text` field.
+
+    Remove every URL, remove an existing #gofile hashtag (any case), trim
+    trailing whitespace on each line, drop leading/trailing blank lines, collapse
+    3+ newlines to 2, then append a blank line and #gofile. An empty body is
+    just `#gofile`.
+    """
+    text = (text or "").replace("\r\n", "\n").replace("\r", "\n")
+    text = URL_RE.sub("", text)
+    text = HASHTAG_RE.sub("", text)
+    lines = [ln.rstrip() for ln in text.split("\n")]
+    text = "\n".join(lines)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    text = text.strip("\n")
+    if text.strip() == "":
+        return "#gofile"
+    return text + "\n\n#gofile"
+
+
+def _for_match(text):
+    # NFKC folds fullwidth Latin and halfwidth kana before the patterns run.
+    # URLs are blanked first so a path cannot match "child" or similar.
+    return unicodedata.normalize("NFKC", URL_RE.sub(" ", text or ""))
+
+
+def exclusion_reason(text, phrases=None, extra=""):
+    """Return 'minor', 'voyeur', 'phrase', or None.
+
+    `phrases` is the editable exclude_phrases list. The minor and voyeur lists
+    are always applied, including when phrases is empty.
+    """
+    blob = _for_match(text) + "\n" + _for_match(extra)
+    for p in _MINOR:
+        if p.search(blob):
+            return "minor"
+    for p in _VOYEUR:
+        if p.search(blob):
+            return "voyeur"
+    folded = blob.casefold()
+    for phrase in phrases or []:
+        if not phrase or not str(phrase).strip():
+            continue
+        needle = unicodedata.normalize("NFKC", str(phrase)).casefold()
+        if needle and needle in folded:
+            return "phrase"
+    return None
+
+
+def is_retweet(post):
+    """Plain reposts are out. Quote posts (type quoted) stay."""
+    refs = post.get("referenced_posts") or post.get("referenced_tweets") or []
+    if any(isinstance(r, dict) and r.get("type") in ("retweeted", "reposted") for r in refs):
+        return True
+    return (post.get("text") or "").startswith("RT @")

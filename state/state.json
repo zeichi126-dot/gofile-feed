@@ -1,0 +1,31 @@
+{
+ "budget": {
+  "history": {},
+  "observed_at": null,
+  "reads_left_minute": null,
+  "reads_left_today": null,
+  "used": 0,
+  "utc_day": "2026-12-13"
+ },
+ "errors": [],
+ "excluded_counts": {
+  "minor": 0,
+  "phrase": 0,
+  "voyeur": 0
+ },
+ "pending": {},
+ "queries": {
+  "gofile": {
+   "last_new": null,
+   "next_search_after": null,
+   "paging": null,
+   "query": "url:gofile.io -is:retweet",
+   "since_id": "2130905132120612915"
+  }
+ },
+ "run": null,
+ "stats": {
+  "runs": []
+ },
+ "version": 1
+}
