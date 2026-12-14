@@ -1,11 +1,13 @@
 {
  "budget": {
-  "history": {},
+  "history": {
+   "2026-12-13": 54
+  },
   "observed_at": "2026-12-14T08:16:34+09:00",
-  "reads_left_minute": 27,
-  "reads_left_today": 200,
-  "used": 54,
-  "utc_day": "2026-12-13"
+  "reads_left_minute": null,
+  "reads_left_today": null,
+  "used": 0,
+  "utc_day": "2026-12-14"
  },
  "errors": [],
  "excluded_counts": {
@@ -32,20 +34,17 @@
  },
  "run": {
   "allowance": 40,
-  "closed": true,
-  "forward_done": true,
-  "id": "20261213T231621Z-379f0d",
+  "closed": false,
+  "forward_done": false,
+  "id": "20261214T001659Z-8bdd47",
   "new_posts": 0,
-  "pages": 2,
-  "recounted": [
-   "2132212297410232742",
-   "2132195097626452371"
-  ],
-  "round": 2,
-  "search_new": 19,
-  "searched": true,
-  "started_at": "2026-12-14T08:16:21+09:00",
-  "used": 3
+  "pages": 0,
+  "recounted": [],
+  "round": 0,
+  "search_new": 0,
+  "searched": false,
+  "started_at": "2026-12-14T09:16:59+09:00",
+  "used": 0
  },
  "stats": {
   "runs": [
