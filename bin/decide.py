@@ -3,7 +3,7 @@
 No network. Callers pass posts that an agent already fetched.
 """
 from common import as_int, jst_iso, parse_iso, snowflake_time
-from textutil import (collect_gofile_links, context_text, exclusion_reason, expand_text, format_text,
+from textutil import (collect_gofile_links, collect_gofile_titles, merge_titles, context_text, exclusion_reason, expand_text, format_text,
                     is_foreign, is_retweet, normalize_text, post_body)
 
 
@@ -225,6 +225,7 @@ def record_from_post(post, users, counted_at):
         "counted_at": jst_iso(counted_at),
         "_counted_ts": int(counted_at.timestamp()),
         "gofile_links": links,
+        "gofile_titles": collect_gofile_titles(post),
         "text_raw": text_raw,
         "_mentions_gofile": bool(links),
         "gone": False,
@@ -278,6 +279,16 @@ def collapse_text_duplicates(posts, seen):
             for mid in [oid] + list(posts[oid].get("merged_ids") or []):
                 if mid != keep and mid not in merged:
                     merged.append(mid)
+            # Keep titles (and links the kept post lacks) from the folded copies.
+            other = posts[oid]
+            if other.get("gofile_titles"):
+                posts[keep]["gofile_titles"] = merge_titles(posts[keep].get("gofile_titles"),
+                                                          other.get("gofile_titles"))
+            kept_links = list(posts[keep].get("gofile_links") or [])
+            for link in other.get("gofile_links") or []:
+                if link not in kept_links:
+                    kept_links.append(link)
+            posts[keep]["gofile_links"] = kept_links
             posts.pop(oid, None)
             if not str(seen.get(oid, "")).startswith("seed"):
                 seen[oid] = "merged"
@@ -352,6 +363,9 @@ def refresh_existing(st, posts, seen, post, users, now, cfg):
     text_raw, links = expand_text(text, urls)
     if links:
         p["gofile_links"] = links
+    new_titles = collect_gofile_titles(post)
+    if new_titles:
+        p["gofile_titles"] = merge_titles(p.get("gofile_titles"), new_titles)
     if text_raw and len(text_raw) >= len(p.get("text_raw") or ""):
         p["text_raw"] = text_raw
     if author.get("username"):

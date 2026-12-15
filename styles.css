@@ -83,6 +83,7 @@ th.sort:hover, th.sorted { color: var(--ac); }
 td.n, th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 td.when { white-space: nowrap; }
 td.w { white-space: normal; min-width: 220px; max-width: 460px; }
+td.t { white-space: normal; min-width: 140px; max-width: 280px; }
 tbody tr:nth-child(even) td { background: var(--zebra); }
 .handle { font-weight: 700; }
 .disp { font-size: 12px; }
@@ -91,6 +92,8 @@ tbody tr:nth-child(even) td { background: var(--zebra); }
   font-size: 12px; font-weight: 700; color: var(--bad); border: 1px solid var(--bad);
 }
 .body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.ogtitle { overflow-wrap: anywhere; line-height: 1.5; }
+.ogline + .ogline { margin-top: 4px; }
 button.copy, a.xbtn {
   font: inherit; font-size: 12px; font-weight: 700; min-height: 32px; padding: 4px 10px;
   border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
@@ -136,4 +139,4 @@ a.xbtn { border: 1px solid var(--lk); color: var(--lk); white-space: nowrap; }
   html { scroll-behavior: auto; }
 }
 
-.gbtn{display:inline-block;margin-top:6px}
+a.gbtn { display: inline-flex; margin: 6px 0 0 6px; border-color: #15803d; color: #15803d; }

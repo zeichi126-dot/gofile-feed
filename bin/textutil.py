@@ -113,6 +113,61 @@ def collect_gofile_links(post):
     return links
 
 
+def collect_gofile_titles(post):
+    """X link-card (OGP) titles of gofile.io URLs, as {normalized url: title}.
+
+    The title comes only from entities.urls[].title in X data already returned.
+    Nothing is fetched. Only exact gofile.io hosts count.
+    """
+    titles = {}
+
+    def walk(obj):
+        if not isinstance(obj, dict):
+            return
+        note = obj.get("note_post") or obj.get("note_tweet") or {}
+        for ents in (obj.get("entities"), note.get("entities") if isinstance(note, dict) else None):
+            if not isinstance(ents, dict):
+                continue
+            for u in ents.get("urls") or []:
+                if not isinstance(u, dict):
+                    continue
+                title = u.get("title")
+                if not isinstance(title, str) or not title.strip():
+                    continue
+                for key in ("expanded_url", "unwound_url"):
+                    raw = u.get(key) or ""
+                    if not isinstance(raw, str):
+                        continue
+                    if raw.lower().startswith("www."):
+                        raw = "https://" + raw
+                    n = normalize_gofile(raw)
+                    if n and n not in titles:
+                        titles[n] = " ".join(title.split())
+
+    walk(post)
+    for key in ("quoted_status", "quoted_post", "quoted_tweet"):
+        walk(post.get(key) if isinstance(post, dict) else None)
+    if isinstance(post, dict):
+        for quoted in post.get("_quoted") or []:
+            walk(quoted)
+    return titles
+
+
+def merge_titles(old, new):
+    """Union of two {url: title} maps. Known titles are never replaced by nothing."""
+    out = dict(old) if isinstance(old, dict) else {}
+    for k, v in (new or {}).items():
+        if v and not out.get(k):
+            out[k] = v
+    return out
+
+
+def titles_for_links(links, titles):
+    """{url: title} limited to the post's gofile_links, in link order."""
+    titles = titles if isinstance(titles, dict) else {}
+    return {l: titles[l] for l in (links or []) if isinstance(titles.get(l), str) and titles[l]}
+
+
 def _add_urls(parts, ents):
     if not isinstance(ents, dict):
         return

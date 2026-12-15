@@ -101,7 +101,13 @@ def main(path=FEED_FILE):
                     or len(merged) != len(set(merged))
                     or any(not (isinstance(x, str) and NUM.match(x)) or x == p.get("id") or x in ids for x in merged)):
                 e.append("merged_ids")
-        unknown = set(p) - set(PUBLIC) - {"batch", "merged_ids"}
+        titles = p.get("gofile_titles")
+        if titles is not None:
+            if (not isinstance(titles, dict) or not titles
+                    or any(not isinstance(k, str) or k not in (links if isinstance(links, list) else [])
+                           or not isinstance(v, str) or not v.strip() for k, v in titles.items())):
+                e.append("gofile_titles")
+        unknown = set(p) - set(PUBLIC) - {"batch", "merged_ids", "gofile_titles"}
         if unknown:
             e.append("unknown keys %s" % sorted(unknown))
         if "batch" in p and not isinstance(p["batch"], str):

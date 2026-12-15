@@ -8,7 +8,7 @@ https://raw.githubusercontent.com/zeichi126-dot/gofile-feed/main/data/gofile-fee
 
 画面は GitHub Pages です。 https://zeichi126-dot.github.io/gofile-feed/
 
-`index.html` が同じ場所の `data/gofile-feed.json` を読んで表示します。毎時の `bin/publish.sh` は `data` と `state` だけをコミットするので、閲覧ページは上書きしません。ログイン情報、トークン、Cookie は置いていません。gofile.io のページもファイルも開きません（画面からもリンクしません）。
+`index.html` が同じ場所の `data/gofile-feed.json` を読んで表示します。毎時の `bin/publish.sh` は `data` と `state` だけをコミットするので、閲覧ページは上書きしません。ログイン情報、トークン、Cookie は置いていません。gofile.io のページもファイルも開きません。閲覧ページは「タイトル」列に OGP のタイトルと「タイトルをコピー」ボタンを出し、「投稿」列に「gofileを開く」ボタン（`https://gofile.io/` と `https://www.gofile.io/` だけ）を出します。
 
 ## フィードの中身
 
@@ -21,6 +21,7 @@ https://raw.githubusercontent.com/zeichi126-dot/gofile-feed/main/data/gofile-fee
   - `handle`, `name`, `posted_at`（日本時間）, `lang`
   - `impressions`, `likes`, `reposts`, `replies`, `quotes`, `bookmarks`, `counted_at`
   - `gofile_links`: 展開済みの gofile.io の URL（t.co のままにはしない）
+  - `gofile_titles`: 任意。`{gofile.io の URL: X のリンクカード（OGP）のタイトル}`。タイトルは X の応答の `entities.urls[].title` から取り、gofile.io は開かない。タイトルが無いリンクや投稿では省く
   - `text_raw`: 本文。t.co は展開先に戻してある
   - `text`: 配信用の本文。URL を全部消し、既存の `#gofile`（大文字小文字を問わない）を消し、行末の空白を消し、先頭と末尾の空行を消し、3 行以上の空行は 2 行にまとめてから、空行と `#gofile` を足す。本文が残れば `<本文>\n\n#gofile`、何も残らなければ `#gofile` だけ
   - `gone`: 削除された投稿は `true`。7 日残してから消す

@@ -3,7 +3,7 @@ import json
 
 from common import FEED_FILE, _atomic_write, jst_iso
 from decide import collapse_text_duplicates, decide_fate, remember_excluded
-from textutil import exclusion_reason, format_text, is_foreign
+from textutil import exclusion_reason, format_text, is_foreign, titles_for_links
 
 PUBLIC_KEYS = [
     "id", "url", "handle", "name", "posted_at", "lang", "impressions", "likes", "reposts",
@@ -16,6 +16,9 @@ def public_post(p):
     q["gone"] = bool(p.get("gone"))
     q["gofile_links"] = list(p.get("gofile_links") or [])
     q["text"] = format_text(p.get("text_raw") or "")
+    titles = titles_for_links(q["gofile_links"], p.get("gofile_titles"))
+    if titles:
+        q["gofile_titles"] = titles
     merged = [str(i) for i in (p.get("merged_ids") or []) if str(i) != str(p.get("id"))]
     if merged:
         q["merged_ids"] = merged

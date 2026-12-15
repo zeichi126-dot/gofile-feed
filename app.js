@@ -30,7 +30,8 @@
   function matches(post) {
     var q = state.q.trim().toLowerCase();
     if (!q) return true;
-    return ((post.handle || "") + "\n" + (post.name || "") + "\n" + (post.text || "") + "\n" + (post.id || ""))
+    return ((post.handle || "") + "\n" + (post.name || "") + "\n" + (post.text || "") + "\n" + (post.id || "")
+      + "\n" + titleLines(post).join("\n"))
       .toLowerCase().indexOf(q) !== -1;
   }
 
@@ -161,6 +162,30 @@
     return td;
   }
 
+  var GOFILE_RE = /^https:\/\/(www\.)?gofile\.io\//i;
+
+  function gofileLinks(post) {
+    return (post.gofile_links || []).filter(function (url) {
+      return typeof url === "string" && GOFILE_RE.test(url);
+    });
+  }
+
+  // OGP card titles from the feed (taken from X data). One per gofile.io link, in link order.
+  function titleLines(post) {
+    var titles = post.gofile_titles;
+    var out = [];
+    if (!titles || typeof titles !== "object") return out;
+    if (Array.isArray(titles)) {
+      titles.forEach(function (t) { if (typeof t === "string" && t.trim()) out.push(t.trim()); });
+      return out;
+    }
+    gofileLinks(post).forEach(function (url) {
+      var t = titles[url];
+      if (typeof t === "string" && t.trim() && out.indexOf(t.trim()) === -1) out.push(t.trim());
+    });
+    return out;
+  }
+
   function textCell(post) {
     var td = cell("本文", "w span bodycell");
     var body = el("div", "body");
@@ -173,30 +198,55 @@
     return td;
   }
 
+  function titleCell(post) {
+    var td = cell("タイトル", "t span titlecell");
+    var lines = titleLines(post);
+    var box = el("div", "ogtitle");
+    if (!lines.length) {
+      box.textContent = "—";
+      box.classList.add("mut");
+      td.appendChild(box);
+      return td;
+    }
+    lines.forEach(function (t) {
+      var line = el("div", "ogline");
+      line.textContent = t;
+      box.appendChild(line);
+    });
+    var button = el("button", "copy");
+    button.type = "button";
+    button.textContent = "タイトルをコピー";
+    button.addEventListener("click", function () { copyText(lines.join("\n"), button); });
+    td.append(box, button);
+    return td;
+  }
+
   function linkCell(post) {
     var td = cell("投稿", "span");
     var href = xHref(post.url);
-    if (!href) {
-      td.append("—");
-      return td;
+    if (href) {
+      var a = document.createElement("a");
+      a.className = "xbtn";
+      a.href = href;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = "Xで開く";
+      td.appendChild(a);
     }
-    var a = document.createElement("a");
-    a.className = "xbtn";
-    a.href = href;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.textContent = "Xで開く";
-    td.appendChild(a);
-    (post.gofile_links || []).forEach(function (url, i) {
-      if (!/^https:\/\/(www\.)?gofile\.io\//i.test(url)) return;
+    var links = gofileLinks(post);
+    var titles = (post.gofile_titles && typeof post.gofile_titles === "object" && !Array.isArray(post.gofile_titles))
+      ? post.gofile_titles : {};
+    links.forEach(function (url, i) {
       var g = document.createElement("a");
       g.className = "xbtn gbtn";
       g.href = url;
       g.target = "_blank";
       g.rel = "noopener noreferrer nofollow";
-      g.textContent = "gofileを開く" + ((post.gofile_links.length > 1) ? (i + 1) : "");
+      g.textContent = "gofileを開く" + (links.length > 1 ? (i + 1) : "");
+      if (typeof titles[url] === "string" && titles[url]) g.title = titles[url];
       td.appendChild(g);
     });
+    if (!href && !links.length) td.append("—");
     return td;
   }
 
@@ -214,6 +264,7 @@
       { key: null, label: "リポスト" },
       { key: null, label: "ブックマーク" },
       { key: null, label: "本文" },
+      { key: null, label: "タイトル" },
       { key: null, label: "投稿" }
     ];
     headers.forEach(function (col) {
@@ -252,6 +303,7 @@
         tr.appendChild(td);
       });
       tr.appendChild(textCell(post));
+      tr.appendChild(titleCell(post));
       tr.appendChild(linkCell(post));
       tbody.appendChild(tr);
     });
