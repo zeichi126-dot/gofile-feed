@@ -1,4 +1,4 @@
-/* Viewing page for data/gofile-feed.json. No gofile.io links are rendered. */
+/* Viewing page for data/gofile-feed.json. gofile.io links are shown only as buttons; the page never fetches them. */
 (function () {
   var SORTS = [
     { key: "posted_at", label: "投稿日時" },
@@ -187,6 +187,16 @@
     a.rel = "noopener noreferrer";
     a.textContent = "Xで開く";
     td.appendChild(a);
+    (post.gofile_links || []).forEach(function (url, i) {
+      if (!/^https:\/\/(www\.)?gofile\.io\//i.test(url)) return;
+      var g = document.createElement("a");
+      g.className = "xbtn gbtn";
+      g.href = url;
+      g.target = "_blank";
+      g.rel = "noopener noreferrer nofollow";
+      g.textContent = "gofileを開く" + ((post.gofile_links.length > 1) ? (i + 1) : "");
+      td.appendChild(g);
+    });
     return td;
   }
 
@@ -256,7 +266,7 @@
     if (!state.posts.length) {
       title.textContent = "まだ投稿はありません";
       var p = document.createElement("p");
-      p.textContent = "1時間ごとに探しにいきます。投稿から1時間で300インプを超えた投稿が、新しい順でここに並びます。";
+      p.textContent = "1時間ごとに探しにいきます。投稿から2時間で300インプを超えた投稿が、新しい順でここに並びます。";
       box.append(title, p);
     } else {
       title.textContent = "一致する投稿がありません";

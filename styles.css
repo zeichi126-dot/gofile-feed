@@ -135,3 +135,5 @@ a.xbtn { border: 1px solid var(--lk); color: var(--lk); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+.gbtn{display:inline-block;margin-top:6px}
