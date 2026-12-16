@@ -2,13 +2,14 @@
  "budget": {
   "history": {
    "2026-12-13": 54,
-   "2026-12-14": 76
+   "2026-12-14": 76,
+   "2026-12-15": 73
   },
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 73,
-  "utc_day": "2026-12-15"
+  "used": 0,
+  "utc_day": "2026-12-16"
  },
  "errors": [],
  "excluded_counts": {
@@ -29,18 +30,17 @@
  },
  "run": {
   "allowance": 40,
-  "closed": true,
-  "forward_done": true,
-  "id": "20261215T231917Z-7e8b90",
-  "new_posts": 2,
-  "pages": 2,
+  "closed": false,
+  "forward_done": false,
+  "id": "20261216T001905Z-5ff82d",
+  "new_posts": 0,
+  "pages": 0,
   "recounted": [],
-  "round": 2,
-  "search_new": 18,
-  "searched": true,
-  "started_at": "2026-12-16T08:19:17+09:00",
-  "sweep_done": true,
-  "used": 2
+  "round": 0,
+  "search_new": 0,
+  "searched": false,
+  "started_at": "2026-12-16T09:19:05+09:00",
+  "used": 0
  },
  "stats": {
   "runs": [
