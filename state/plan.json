@@ -1,24 +1,5 @@
 {
- "run_id": "20261216T141824Z-cdad0d",
- "round": 1,
- "calls": {
-  "C1": {
-   "kind": "search",
-   "tool": "search_posts_all",
-   "query_key": "gofile",
-   "page": "forward",
-   "since_id": "2133174934199861248",
-   "call_id": "C1"
-  },
-  "C2": {
-   "kind": "recount",
-   "tool": "get_posts_by_ids",
-   "ids": [
-    "2133154507777609912",
-    "2133158672708587836",
-    "2133158812047560836"
-   ],
-   "call_id": "C2"
-  }
- }
+ "run_id": "20261216T152145Z-10e21d",
+ "round": 4,
+ "calls": {}
 }
