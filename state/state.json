@@ -32,20 +32,17 @@
  },
  "run": {
   "allowance": 40,
-  "closed": true,
-  "forward_done": true,
-  "id": "20261218T111727Z-7558eb",
+  "closed": false,
+  "forward_done": false,
+  "id": "20261218T121924Z-fb2017",
   "new_posts": 0,
-  "pages": 3,
-  "recounted": [
-   "2133843319549735411"
-  ],
-  "round": 3,
-  "search_new": 16,
-  "searched": true,
-  "started_at": "2026-12-18T20:17:27+09:00",
-  "sweep_done": true,
-  "used": 4
+  "pages": 0,
+  "recounted": [],
+  "round": 0,
+  "search_new": 0,
+  "searched": false,
+  "started_at": "2026-12-18T21:19:24+09:00",
+  "used": 0
  },
  "stats": {
   "runs": [
