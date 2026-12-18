@@ -10,12 +10,12 @@
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 64,
+  "used": 69,
   "utc_day": "2026-12-18"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 643,
+  "foreign": 648,
   "minor": 116,
   "phrase": 0,
   "voyeur": 22
@@ -23,42 +23,45 @@
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 28,
+   "last_new": 42,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2133989169277841689"
+   "since_id": "2134005686279537143"
   }
  },
  "run": {
   "allowance": 40,
   "closed": true,
   "forward_done": true,
-  "id": "20261218T181523Z-e7e9d1",
-  "new_posts": 8,
-  "pages": 3,
+  "id": "20261218T191950Z-e1ddfb",
+  "new_posts": 15,
+  "pages": 4,
   "recounted": [
-   "2133932611882099181",
-   "2133973785380553095",
+   "2133983632721170761",
+   "2133984639316283827",
    "2133966926011572251",
-   "2133963170670682249"
+   "2133981619547787756",
+   "2133985659505320120",
+   "2133986149601628410",
+   "2133986653106524401",
+   "2133973785380553095",
+   "2133987659353641464",
+   "2133988162728776073",
+   "2133988666255061496",
+   "2133989169277841689",
+   "2133981367868534888",
+   "2133987156133634055"
   ],
-  "round": 3,
-  "search_new": 28,
+  "round": 4,
+  "search_new": 42,
   "searched": true,
-  "started_at": "2026-12-19T03:15:23+09:00",
+  "started_at": "2026-12-19T04:19:50+09:00",
   "sweep_done": true,
-  "used": 4
+  "used": 5
  },
  "stats": {
   "runs": [
-   {
-    "id": "20261216T121242Z-a2a80d",
-    "new_posts": 22,
-    "search_new": 39,
-    "started_at": "2026-12-16T21:12:42+09:00",
-    "used": 5
-   },
    {
     "id": "20261216T132104Z-2e2df2",
     "new_posts": 0,
@@ -387,6 +390,13 @@
     "search_new": 28,
     "started_at": "2026-12-19T03:15:23+09:00",
     "used": 4
+   },
+   {
+    "id": "20261218T191950Z-e1ddfb",
+    "new_posts": 15,
+    "search_new": 42,
+    "started_at": "2026-12-19T04:19:50+09:00",
+    "used": 5
    }
   ]
  },
