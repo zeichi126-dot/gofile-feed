@@ -48,8 +48,8 @@
     "SeoDigitalIndi1",
     "SiqueirosVania"
    ],
-   "next_token": "b26v89c19zqg8o3juzoxveor8m708v01re74xp9ashe2l",
-   "pages": 6,
+   "next_token": "b26v89c19zqg8o3juzlyioa3vwndn1ixh1j7ehe31x20t",
+   "pages": 18,
    "query": "(from:KathyGalle50688 OR from:andreazucchi5 OR from:anikokuty OR from:bassolinoa OR from:cati_76 OR from:cfmanca OR from:naasivrla OR from:DanieleMoleri OR from:Karin_Bouwens OR from:KathrynA18917 OR from:KathrynBar57944 OR from:KathyCole582102 OR from:KathyFowle33335 OR from:KristaYoun30763 OR from:L73O2MnC0Fg6Qt OR from:Leticia5Garcia OR from:LisaDavis357763 OR from:Lucasramonsiva OR from:MMessina9 OR from:MargeneSheekey OR from:Maria_40000 OR from:MarkMPierce OR from:Mimmosavvip OR from:Momo123Sm OR from:Natalie_Suliman OR from:NessAshxx OR from:NicoleSmit81793 OR from:Nikzawanaheliz1 OR from:OMG_ModelStatus OR from:OliverioPatrick OR from:Paramedik30 OR from:Patmjj OR from:PatrickPnichon OR from:PhilipvanG OR from:REQ0G1lUbFvLcu6 OR from:Raggioli_Racing OR from:RaihanUrRahman6 OR from:RaymondSeymour6 OR from:RealEstMarbella OR from:RichieLaxkey OR from:RuthGreen197716 OR from:S8J0Wa3AQ89CD OR from:SLuniewska OR from:SeoDigitalIndi1 OR from:SiqueirosVania) (url:gofile.io OR \"gofile.io/d\") -is:retweet",
    "start_time": "2006-03-21T00:00:00Z"
   },
@@ -1821,7 +1821,7 @@
     "status": "pending"
    },
    "naasivrla": {
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 0,
     "status": "active"
    },
@@ -2335,24 +2335,24 @@
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 138,
+  "used": 153,
   "utc_day": "2026-12-19"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 757,
-  "minor": 161,
+  "foreign": 891,
+  "minor": 162,
   "phrase": 0,
   "voyeur": 31
  },
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 26,
+   "last_new": 16,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2134367411570626898"
+   "since_id": "2134382511174062258"
   }
  },
  "run": {
@@ -2360,26 +2360,19 @@
   "allowance": 40,
   "closed": true,
   "forward_done": true,
-  "id": "20261219T192112Z-a02b85",
-  "new_posts": 38,
+  "id": "20261219T202028Z-cf31ab",
+  "new_posts": 2,
   "pages": 3,
   "recounted": [],
   "round": 15,
-  "search_new": 26,
+  "search_new": 16,
   "searched": true,
-  "started_at": "2026-12-20T04:21:12+09:00",
+  "started_at": "2026-12-20T05:20:28+09:00",
   "sweep_done": true,
   "used": 15
  },
  "stats": {
   "runs": [
-   {
-    "id": "20261217T171843Z-1d1e42",
-    "new_posts": 0,
-    "search_new": 10,
-    "started_at": "2026-12-18T02:18:43+09:00",
-    "used": 3
-   },
    {
     "id": "20261217T181629Z-561917",
     "new_posts": 0,
@@ -2707,6 +2700,13 @@
     "new_posts": 38,
     "search_new": 26,
     "started_at": "2026-12-20T04:21:12+09:00",
+    "used": 15
+   },
+   {
+    "id": "20261219T202028Z-cf31ab",
+    "new_posts": 2,
+    "search_new": 16,
+    "started_at": "2026-12-20T05:20:28+09:00",
     "used": 15
    }
   ]
