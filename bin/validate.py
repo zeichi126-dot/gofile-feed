@@ -47,7 +47,6 @@ def main(path=FEED_FILE):
     ids = set()
     prev = None
     phrases = cfg["exclude_phrases"]
-    threshold = cfg["impression_threshold"]
     for p in posts:
         e = []
         if not isinstance(p, dict):
@@ -75,8 +74,6 @@ def main(path=FEED_FILE):
         imp = p.get("impressions")
         if isinstance(imp, bool) or not isinstance(imp, int) or imp < 0:
             e.append("impressions")
-        elif not gone and imp <= threshold:
-            e.append("impressions at or under threshold")
         for k in ("likes", "reposts", "replies", "quotes", "bookmarks"):
             v = p.get(k)
             if isinstance(v, bool) or not isinstance(v, int) or v < 0:

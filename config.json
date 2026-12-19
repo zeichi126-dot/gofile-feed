@@ -1,11 +1,8 @@
 {
   "search_query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
   "require_japanese": true,
-  "impression_threshold": 300,
-  "qualify_window_minutes": 120,
-  "qualify_grace_minutes": 135,
-  "qualify_late_hours": 4,
   "index_lag_hours": 2,
+  "search_max_age_hours": 4,
   "exclude_phrases": [],
   "recount_qualified": false,
   "qualified_recount_interval_seconds": 604800,
@@ -14,8 +11,15 @@
   "max_feed_bytes": 19500000,
   "batch_size": 25,
   "max_pages_per_run": 30,
-  "partial_batch_max_wait_hours": 12,
+  "partial_batch_max_wait_hours": 0,
   "bootstrap_lookback_hours": 6,
+  "account_crawl": {
+    "enabled": true,
+    "query_max_chars": 1024,
+    "max_calls_per_run": 12,
+    "max_pages_per_batch": 40,
+    "start_time": "2006-03-21T00:00:00Z"
+  },
   "budget": {
     "daily_calls": 360,
     "max_calls_per_round": 20,

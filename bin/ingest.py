@@ -13,6 +13,7 @@ import os
 import re
 import sys
 
+from accounts import enqueue_from_posts, note_crawl_page
 from common import (PLAN_FILE, Lock, budget_roll, jst_iso, load_all, load_config, log, now_utc, parse_iso,
                     read_raw, report_calls, save_all, snowflake_time)
 from decide import handle_found_post, record_from_post, accept_ready
@@ -68,8 +69,8 @@ def _post_time(post):
 
 
 def page_reached_old_posts(data, now, cfg):
-    """True when this recency page has reached posts too old to qualify."""
-    late = float(cfg["qualify_late_hours"]) * 3600.0
+    """True when this recency page has reached posts older than the search lookback."""
+    late = float(cfg["search_max_age_hours"]) * 3600.0
     oldest = None
     reached = False
     for post in data or []:
@@ -135,9 +136,9 @@ def absorb_search(st, posts, seen, obj, now, cfg, spec, run):
     if spec.get("page") in ("forward", "first") and not data and q.get("paging") and not too_old:
         log("search page: 0 posts; keeping the young cursor")
         return counts
-    # Recency order: once a page contains a post older than the qualify window,
-    # every later page is older and cannot qualify. Stop, and move since_id up
-    # to the newest id so the next hour searches forward instead of backward.
+    # Recency order: once a page contains a post older than the search lookback,
+    # every later page is older. Stop, and move since_id up to the newest id so
+    # the next hour searches forward instead of backward.
     if hit or not token or not data or too_old:
         finish_sweep(q, run, now, cfg, newest if spec.get("page") != "next" else ((q.get("paging") or {}).get("newest_id") or newest))
     else:
@@ -220,6 +221,34 @@ def absorb_lookup(st, posts, seen, obj, now, cfg, spec, run):
         run.setdefault("recounted", []).extend(asked)
 
 
+def absorb_account(st, posts, seen, obj, now, cfg, spec, run):
+    """Merge one account-history search page. Does not move the hourly since_id."""
+    data = [p for p in (obj.get("data") or []) if isinstance(p, dict)]
+    users = users_of(obj)
+    before = set(seen)
+    counts = {}
+    for p in data:
+        action = handle_found_post(st, posts, seen, attach_quoted(p, obj), users, now, cfg, before)
+        counts[action] = counts.get(action, 0) + 1
+        if action == "feed" and str(p.get("id")) not in before:
+            run["new_posts"] = int(run.get("new_posts") or 0) + 1
+    meta = obj.get("meta") if isinstance(obj.get("meta"), dict) else {}
+    if "meta" not in obj and "data" not in obj:
+        err(st, "account crawl returned no meta/data")
+        return counts
+    token = meta.get("next_token") or meta.get("pagination_token")
+    if not data:
+        token = None
+    note_crawl_page(st, cfg, token, jst_iso(now))
+    run["account_calls"] = int(run.get("account_calls") or 0) + 1
+    enqueue_from_posts(st, posts)
+    active = (st.get("accounts") or {}).get("active") or {}
+    log("account crawl: %d posts, handles %s, pages %s, next=%s, %s" % (
+        len(data), ",".join(spec.get("handles") or active.get("handles") or []),
+        (active.get("pages") if active else "done"), bool(token and active), counts))
+    return counts
+
+
 def main():
     cfg = load_config()
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -265,6 +294,8 @@ def main():
             for cid, spec, obj in loaded:
                 if spec.get("kind") == "search":
                     absorb_search(st, posts, seen, obj, now, cfg, spec, run)
+                elif spec.get("kind") == "account":
+                    absorb_account(st, posts, seen, obj, now, cfg, spec, run)
                 else:
                     absorb_lookup(st, posts, seen, obj, now, cfg, spec, run)
             if loaded:
@@ -274,9 +305,13 @@ def main():
         from plan import release_stale_paging
         release_stale_paging(st, now, cfg)
         n_posts, size = build_feed(st, posts, seen, now, cfg)
+        enqueue_from_posts(st, posts)
+        from accounts import crawl_backlog
+        crawl_pending, crawl_done = crawl_backlog(st)
         cands = sum(1 for p in posts.values() if not p.get("qualified") and not p.get("gone"))
-        log("summary: files %d, feed %d posts (%.1f KB), pending %d, candidates %d, excluded %s, today %d/%d, reads left today %s"
+        log("summary: files %d, feed %d posts (%.1f KB), pending %d, candidates %d, crawl %d pending/%d done, excluded %s, today %d/%d, reads left today %s"
             % (len(loaded), n_posts, size / 1024.0, len(st.get("pending") or {}), cands,
+               crawl_pending, crawl_done,
                json.dumps(st.get("excluded_counts") or {}, ensure_ascii=False),
                b.get("used") or 0, cfg["budget"]["daily_calls"], b.get("reads_left_today")))
         calls = None

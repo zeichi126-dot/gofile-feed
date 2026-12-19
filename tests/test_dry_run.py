@@ -83,10 +83,25 @@ class DryRunTest(unittest.TestCase):
         self.assertIn("calls this run: 1", ingested.stderr)
         nxt = json.loads(ingested.stdout.strip().splitlines()[-1])
         # The page included an already-seen id and a next_token. Do not follow it.
-        # The one incomplete post waits for a full batch of 25.
-        self.assertTrue(nxt["done"], nxt)
-        self.assertEqual(nxt["calls"], [])
+        # After the hourly search, discovered accounts are crawled.
+        self.assertFalse(nxt["done"], nxt)
+        self.assertEqual(len(nxt["calls"]), 1)
+        crawl = nxt["calls"][0]
+        self.assertEqual(crawl["tool"], "search_posts_all")
+        self.assertIn("from:clipuser", crawl["arguments"]["query"])
+        self.assertIn("gofile.io", crawl["arguments"]["query"])
+        self.assertNotIn("since_id", crawl["arguments"])
+        self.assertEqual(crawl["arguments"]["start_time"], "2006-03-21T00:00:00Z")
         self.assertEqual(nxt["calls_this_run"], 1)
+        empty = os.path.join(self.tmp, "crawl.txt")
+        with open(empty, "w", encoding="utf-8") as f:
+            f.write('{"data":[],"meta":{"result_count":0}}\n')
+            f.write("X reads left for this user: 27 of 30 this minute, 899 of 1000 today\n")
+        crawled = run(self.tmp, ["bin/ingest.py", "%s=%s" % (crawl["call_id"], empty)])
+        self.assertEqual(crawled.returncode, 0, crawled.stderr)
+        done = json.loads(crawled.stdout.strip().splitlines()[-1])
+        self.assertTrue(done["done"], done)
+        self.assertEqual(done["calls"], [])
 
         with open(os.path.join(self.tmp, "state", "state.json"), encoding="utf-8") as f:
             st = json.load(f)
@@ -97,7 +112,9 @@ class DryRunTest(unittest.TestCase):
             seen = json.load(f)
         self.assertEqual(seen["2129000000000000103"], "no-gofile")
         self.assertGreaterEqual(st["excluded_counts"]["minor"], 1)
-        self.assertEqual(st["budget"]["reads_left_today"], 900)
+        self.assertEqual(st["budget"]["reads_left_today"], 899)
+        self.assertEqual(st["accounts"]["handles"]["clipuser"]["status"], "done")
+        self.assertIsNone(st["accounts"]["active"])
 
         with open(os.path.join(self.tmp, "data", "gofile-feed.json"), encoding="utf-8") as f:
             feed = json.load(f)
@@ -148,6 +165,11 @@ class DryRunTest(unittest.TestCase):
         ingested = run(self.tmp, ["bin/ingest.py", "%s=%s" % (cid, fresh)])
         self.assertEqual(ingested.returncode, 0, ingested.stderr)
         self.assertIn("calls this run: 1", ingested.stderr)
+        nxt = json.loads(ingested.stdout.strip().splitlines()[-1])
+        # The search call from this plan was not ingested, so the hourly search is still due.
+        self.assertFalse(nxt["done"], nxt)
+        self.assertEqual(nxt["calls"][0]["tool"], "search_posts_all")
+        self.assertIn("since_id", nxt["calls"][0]["arguments"])
         with open(os.path.join(self.tmp, "data", "gofile-feed.json"), encoding="utf-8") as f:
             feed = json.load(f)
         self.assertEqual([p["id"] for p in feed["posts"]], ["2129000000000000201"])

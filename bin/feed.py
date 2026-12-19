@@ -51,13 +51,10 @@ def apply_retention(st, posts, seen, now, cfg):
         if fate == "feed":
             p["qualified"] = True
             seen[pid] = "feed"
-        elif fate == "drop":
+        else:
             del posts[pid]
             if not str(seen.get(pid, "")).startswith("seed"):
                 seen[pid] = "dropped"
-        else:
-            p["qualified"] = False
-            seen[pid] = "recheck"
 
     collapse_text_duplicates(posts, seen)
 
