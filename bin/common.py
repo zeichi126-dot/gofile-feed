@@ -31,11 +31,8 @@ BATCH_HARD_MAX = 25  # search_posts_all / get_posts_by_ids return at most 25
 DEFAULTS = {
     "search_query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
     "require_japanese": True,
-    "impression_threshold": 300,
-    "qualify_window_minutes": 120,
-    "qualify_grace_minutes": 135,
-    "qualify_late_hours": 4,
     "index_lag_hours": 2,
+    "search_max_age_hours": 4,
     "exclude_phrases": [],
     "recount_qualified": False,
     "qualified_recount_interval_seconds": 604800,
@@ -44,8 +41,15 @@ DEFAULTS = {
     "max_feed_bytes": 19_500_000,
     "batch_size": 25,
     "max_pages_per_run": 30,
-    "partial_batch_max_wait_hours": 12,
+    "partial_batch_max_wait_hours": 0,
     "bootstrap_lookback_hours": 6,
+    "account_crawl": {
+        "enabled": True,
+        "query_max_chars": 1024,
+        "max_calls_per_run": 12,
+        "max_pages_per_batch": 40,
+        "start_time": "2006-03-21T00:00:00Z",
+    },
     "budget": {
         "daily_calls": 360,
         "max_calls_per_round": 20,
@@ -161,10 +165,10 @@ def dump_lines(obj_dict, sort_key=None):
 def _overlay(base, raw):
     out = dict(base)
     for k, v in (raw or {}).items():
-        if k == "budget" and isinstance(v, dict):
-            merged = dict(base.get("budget") or {})
+        if k in ("budget", "account_crawl") and isinstance(v, dict):
+            merged = dict(base.get(k) or {})
             merged.update(v)
-            out["budget"] = merged
+            out[k] = merged
         else:
             out[k] = v
     return out
@@ -182,11 +186,8 @@ def normalize_config(raw):
     cfg["exclude_phrases"] = phrases
     cfg["search_query"] = str(cfg.get("search_query") or DEFAULTS["search_query"])
     cfg["require_japanese"] = bool(cfg.get("require_japanese", True))
-    cfg["impression_threshold"] = max(0, int(cfg["impression_threshold"]))
-    cfg["qualify_window_minutes"] = max(1.0, float(cfg["qualify_window_minutes"]))
-    cfg["qualify_grace_minutes"] = max(cfg["qualify_window_minutes"], float(cfg["qualify_grace_minutes"]))
-    cfg["qualify_late_hours"] = max(cfg["qualify_grace_minutes"] / 60.0, float(cfg["qualify_late_hours"]))
-    cfg["index_lag_hours"] = max(0.5, float(cfg.get("index_lag_hours") or cfg["qualify_late_hours"]))
+    cfg["index_lag_hours"] = max(0.5, float(cfg.get("index_lag_hours") or 2))
+    cfg["search_max_age_hours"] = max(cfg["index_lag_hours"], float(cfg.get("search_max_age_hours") or 4))
     cfg["recount_qualified"] = bool(cfg.get("recount_qualified"))
     cfg["qualified_recount_interval_seconds"] = max(0, int(cfg["qualified_recount_interval_seconds"]))
     cfg["gone_keep_days"] = max(0, int(cfg["gone_keep_days"]))
@@ -196,6 +197,14 @@ def normalize_config(raw):
     cfg["max_pages_per_run"] = max(1, int(cfg["max_pages_per_run"]))
     cfg["partial_batch_max_wait_hours"] = max(0, float(cfg["partial_batch_max_wait_hours"]))
     cfg["bootstrap_lookback_hours"] = max(1, int(cfg["bootstrap_lookback_hours"]))
+    crawl = dict(DEFAULTS["account_crawl"])
+    crawl.update(cfg.get("account_crawl") or {})
+    crawl["enabled"] = bool(crawl.get("enabled", True))
+    crawl["query_max_chars"] = max(64, min(1024, int(crawl.get("query_max_chars") or 1024)))
+    crawl["max_calls_per_run"] = max(0, int(crawl.get("max_calls_per_run") or 0))
+    crawl["max_pages_per_batch"] = max(1, int(crawl.get("max_pages_per_batch") or 40))
+    crawl["start_time"] = str(crawl.get("start_time") or DEFAULTS["account_crawl"]["start_time"])
+    cfg["account_crawl"] = crawl
     b["daily_calls"] = max(0, int(b["daily_calls"]))
     b["max_calls_per_round"] = max(1, min(ROUND_HARD_MAX, int(b["max_calls_per_round"])))
     b["max_calls_per_run"] = max(1, int(b["max_calls_per_run"]))
@@ -231,6 +240,7 @@ def default_state(cfg):
         },
         "run": None,
         "pending": {},
+        "accounts": {"handles": {}, "active": None},
         "excluded_counts": {"minor": 0, "voyeur": 0, "phrase": 0, "foreign": 0},
         "errors": [],
         "stats": {"runs": []},
@@ -244,6 +254,10 @@ def load_all(cfg=None):
     st.setdefault("errors", [])
     st.setdefault("stats", {"runs": []})
     st.setdefault("excluded_counts", {})
+    acc = st.setdefault("accounts", {"handles": {}, "active": None})
+    if not isinstance(acc.get("handles"), dict):
+        acc["handles"] = {}
+    acc.setdefault("active", None)
     for k in ("minor", "voyeur", "phrase", "foreign"):
         st["excluded_counts"].setdefault(k, 0)
     st.setdefault("queries", {})

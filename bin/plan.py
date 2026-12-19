@@ -10,9 +10,10 @@ and passes the result files to bin/ingest.py.
 Read-saving rules baked in here:
 - since_id search only (start_time is a one-time bootstrap when no id exists).
 - Every run searches forward from since_id. A quiet hour does not skip the search.
-- get_posts_by_ids only for ids that still need it, in batches of 25. A shorter
-  batch waits across rounds/runs until partial_batch_max_wait_hours.
+- get_posts_by_ids only for ids that still need entities or metrics, in batches of 25.
 - Qualified posts are not recounted unless recount_qualified is true.
+- After the hourly search, a bounded slice of account-history crawling runs.
+  Handles are batched into one from: query so each call returns only gofile.io posts.
 """
 import json
 import os
@@ -20,6 +21,8 @@ import sys
 import uuid
 from datetime import timedelta
 
+from accounts import (crawl_arguments, crawl_enabled, enqueue_from_posts,
+                      max_crawl_calls_per_run, start_next_batch)
 from common import (PLAN_FILE, Lock, _atomic_write, budget_remaining_today, budget_roll, jst_iso, load_all,
                     load_config, log, minute_cap, now_utc, parse_iso, report_calls, save_all, snowflake_id_at,
                     snowflake_time, x_time_iso)
@@ -57,16 +60,17 @@ def start_run(st, now, cfg, cap=None):
         "search_new": 0,
         "new_posts": 0,
         "recounted": [],
+        "account_calls": 0,
         "closed": False,
     }
     return st["run"]
 
 
 def release_stale_paging(st, now, cfg):
-    """Drop a next_token that is already past the qualify window.
+    """Drop a next_token that is already past the search lookback.
 
     Recency pages walk backward. Once the newest id on that sweep is older
-    than qualify_late_hours, every following page is older and cannot qualify.
+    than search_max_age_hours, every following page is older than the lookback.
     Keeping the token also pins since_id, so posts newer than that page are
     never searched. Move since_id up to the newest id and search forward.
     """
@@ -77,7 +81,7 @@ def release_stale_paging(st, now, cfg):
     oldest = parse_iso(pg.get("oldest_at")) or snowflake_time(pg.get("oldest_id")) or snowflake_time(pg.get("newest_id"))
     if oldest is None:
         return False
-    if (now - oldest).total_seconds() <= float(cfg["qualify_late_hours"]) * 3600.0:
+    if (now - oldest).total_seconds() <= float(cfg["search_max_age_hours"]) * 3600.0:
         return False
     cands = [x for x in (q.get("since_id"), pg.get("newest_id")) if x and str(x).isdigit()]
     if cands:
@@ -91,19 +95,19 @@ def _paging_still_young(paging, now, cfg):
     oldest = parse_iso((paging or {}).get("oldest_at")) or snowflake_time((paging or {}).get("oldest_id"))
     if oldest is None:
         return True
-    return (now - oldest).total_seconds() <= float(cfg["qualify_late_hours"]) * 3600.0
+    return (now - oldest).total_seconds() <= float(cfg["search_max_age_hours"]) * 3600.0
 
 
 def want_search(st, run, now, cfg):
     """'forward' for posts newer than the watermark, 'next' to finish a young page, or None.
 
     Each run looks forward first. A saved next_token is only for posts that are
-    still inside the qualify window. An old cursor is not resumed: that walk
+    still inside the search lookback. An old cursor is not resumed: that walk
     goes backward and hides posts that arrive while it is in progress.
     """
     q = st["queries"]["gofile"]
-    # One search call per hour is cheap. Skipping it lets posts age out of the
-    # 1-hour qualify window, so a forward search is planned on every run.
+    # One search call per hour is cheap. Skipping it lets the lookback close,
+    # so a forward search is planned on every run.
     if not run.get("forward_done"):
         return "forward"
     if q.get("paging") and run.get("pages", 0) < cfg["max_pages_per_run"] and _paging_still_young(q.get("paging"), now, cfg):
@@ -157,21 +161,6 @@ def _oldest_wait_hours(stamps, now):
     return max(0.0, (now.timestamp() - min(stamps)) / 3600.0)
 
 
-def _pending_urgent(st, pend_ids, now, cfg):
-    """True when a short hydrate batch must go out before the qualify window closes."""
-    grace_s = float(cfg["qualify_grace_minutes"]) * 60.0
-    window = float(cfg["qualify_window_minutes"])
-    for pid in pend_ids:
-        info = (st.get("pending") or {}).get(pid) or {}
-        created = parse_iso(info.get("created_at"))
-        if created is not None:
-            if (now - created).total_seconds() / 60.0 >= window:
-                return True
-        elif now.timestamp() - (info.get("first_seen") or now.timestamp()) >= grace_s:
-            return True
-    return False
-
-
 def make_plan(st, posts, now, cfg):
     """Choose calls. Does not write files. Returns (calls, info)."""
     run = st.get("run") or start_run(st, now, cfg)
@@ -182,6 +171,7 @@ def make_plan(st, posts, now, cfg):
         avail = min(avail, cap_min)
 
     release_stale_paging(st, now, cfg)
+    enqueue_from_posts(st, posts)
     q = st["queries"]["gofile"]
     desired = []
 
@@ -202,9 +192,8 @@ def make_plan(st, posts, now, cfg):
     ))
     if pend_ids:
         oldest = _oldest_wait_hours([(st["pending"][i] or {}).get("first_seen", now.timestamp()) for i in pend_ids], now)
-        # A post inside the 1-hour window cannot wait hours to fill a batch of 25.
-        if _pending_urgent(st, pend_ids, now, cfg):
-            oldest = max(oldest, wait_h)
+        # Collection is immediate, so a short hydrate batch does not wait to fill 25.
+        oldest = max(oldest, wait_h)
         for ids in plan_batches(pend_ids, batch, oldest, wait_h):
             add("hydrate", "get_posts_by_ids", dict({"ids": [str(i) for i in ids]}, **COMMON_ARGS), ids=[str(i) for i in ids])
 
@@ -216,20 +205,26 @@ def make_plan(st, posts, now, cfg):
             continue
         if not due_for_recount(p, now, cfg):
             continue
-        if p.get("qualified"):
-            interval = cfg["qualified_recount_interval_seconds"]
-            overdue = now.timestamp() - (p.get("_counted_ts") or 0) - interval
-        else:
-            # Minutes past the 1-hour mark. These cannot sit until a batch of 25 fills.
-            overdue = 10**9
+        interval = cfg["qualified_recount_interval_seconds"]
+        overdue = now.timestamp() - (p.get("_counted_ts") or 0) - interval
         due.append((overdue, p.get("impressions") or 0, pid))
     due.sort(key=lambda t: (-t[0], -t[1]))
     if due:
         oldest = max(t[0] for t in due) / 3600.0
-        if any(overdue >= 10**9 for overdue, _, _pid in due):
-            oldest = max(oldest, wait_h)
         for ids in plan_batches([pid for _, _, pid in due], batch, oldest, wait_h):
             add("recount", "get_posts_by_ids", dict({"ids": [str(i) for i in ids]}, **COMMON_ARGS), ids=[str(i) for i in ids])
+
+    # Account history is one search at a time: the next page needs the previous
+    # token. Hourly search and hydrations stay ahead of this slice.
+    crawl_left = max_crawl_calls_per_run(cfg) - int(run.get("account_calls") or 0)
+    hourly_busy = bool(mode) or bool(pend_ids)
+    if crawl_enabled(cfg) and crawl_left > 0 and not hourly_busy:
+        active = start_next_batch(st, cfg)
+        if active:
+            add("account", "search_posts_all", crawl_arguments(active, cfg, COMMON_ARGS),
+                handles=list(active.get("handles") or []),
+                query=active.get("query"),
+                page="next" if active.get("next_token") else "first")
 
     info = {"wait_seconds": None, "reason": None, "budget_left_today": rem_day}
     if not desired:
@@ -255,7 +250,7 @@ def _next_step(calls, info):
         files = " ".join("%s=<file>" % c["call_id"] for c in calls)
         return ("Make every call below with CallDynamicTool(namespace='x', toolName=<tool>, "
                 "arguments=<arguments>, write_to_file=true) in one parallel batch. Copy arguments "
-                "verbatim. Do not add calls for ids that are not listed (short batches wait on purpose). "
+                "verbatim. Do not add calls for ids that are not listed. "
                 "Then run: python3 bin/ingest.py --publish-if-done " + files)
     if info.get("wait_seconds"):
         return "Minute budget is empty. Wait 60 seconds, then run: python3 bin/plan.py"

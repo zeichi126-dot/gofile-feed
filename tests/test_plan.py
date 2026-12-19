@@ -81,11 +81,14 @@ class PlanShapeTest(unittest.TestCase):
         # 49 ids: one full batch now, 24 held back.
         self.assertEqual([len(b) for b in plan_batches(list(range(49)), 25, 0, 12)], [25])
 
-    def test_pending_under_25_does_not_spend_a_lookup(self):
+    def test_pending_under_25_is_hydrated_immediately(self):
         st, c = state(), cfg()
         st["pending"] = {str(i): {"first_seen": int(NOW.timestamp()), "tries": 0} for i in range(24)}
         calls, info = make_plan(arm(st, c), {}, NOW, c)
-        self.assertEqual([call["tool"] for call in calls], ["search_posts_all"])
+        self.assertEqual(calls[0]["tool"], "search_posts_all")
+        lookups = [call for call in calls if call["tool"] == "get_posts_by_ids"]
+        self.assertEqual(len(lookups), 1)
+        self.assertEqual(len(lookups[0]["arguments"]["ids"]), 24)
         self.assertFalse(info["done"])
 
     def test_pending_of_25_is_one_get_posts_call(self):
@@ -119,21 +122,24 @@ class PlanShapeTest(unittest.TestCase):
         self.assertEqual([call["tool"] for call in calls], ["search_posts_all"])
         self.assertFalse(info["done"])
 
-    def test_hopeless_candidate_is_dropped_without_a_call(self):
+    def test_old_low_impression_post_enters_the_feed_without_a_call(self):
         st, c = state(), cfg()
         posted = NOW - timedelta(hours=24)
         posts = {"8": {
             "id": "8", "qualified": False, "gone": False, "impressions": 100,
-            "posted_at": jst_iso(posted), "text_raw": "普通", "name": "", "handle": "a",
+            "posted_at": jst_iso(posted), "text_raw": "普通 https://gofile.io/d/old",
+            "gofile_links": ["https://gofile.io/d/old"], "name": "", "handle": "a",
             "_counted_ts": int((NOW - timedelta(hours=30)).timestamp()),
         }}
-        seen = {"8": "candidate"}
-        self.assertEqual(decide_fate(posts["8"], NOW, c), "drop")
+        seen = {"8": "recheck"}
+        self.assertEqual(decide_fate(posts["8"], NOW, c), "feed")
         apply_retention(st, posts, seen, NOW, c)
-        self.assertNotIn("8", posts)
-        self.assertEqual(seen["8"], "dropped")
+        self.assertIn("8", posts)
+        self.assertTrue(posts["8"]["qualified"])
+        self.assertEqual(seen["8"], "feed")
         calls, _info = make_plan(arm(st, c), posts, NOW, c)
         self.assertEqual([call["tool"] for call in calls], ["search_posts_all"])
+        self.assertFalse(due_for_recount(posts["8"], NOW, c))
 
     def test_hourly_allowance_is_the_run_cap_not_a_slice_of_the_day(self):
         st, c = state(), cfg()
@@ -153,7 +159,7 @@ class PlanShapeTest(unittest.TestCase):
         calls, _info = make_plan(st, {}, NOW, c)
         self.assertEqual(calls[0]["arguments"]["next_token"], "TOK")
 
-    def test_due_rechecks_pack_into_batches_of_25(self):
+    def test_below_threshold_posts_are_not_recounted(self):
         st, c = state(), cfg()
         posts = {}
         for i in range(40):
@@ -161,30 +167,16 @@ class PlanShapeTest(unittest.TestCase):
             counted = posted + timedelta(minutes=20)
             pid = str(1000 + i)
             posts[pid] = {
-                "id": pid, "qualified": False, "gone": False, "impressions": 10,
+                "id": pid, "qualified": True, "gone": False, "impressions": 10,
                 "posted_at": jst_iso(posted), "text_raw": "本文" + pid, "name": "", "handle": "a",
-                "_counted_ts": int(counted.timestamp()), "_rechecks": 0,
+                "gofile_links": ["https://gofile.io/d/" + pid],
+                "_counted_ts": int(counted.timestamp()),
             }
+            self.assertFalse(due_for_recount(posts[pid], NOW, c))
         calls, _info = make_plan(arm(st, c), posts, NOW, c)
         lookups = [call for call in calls if call["tool"] == "get_posts_by_ids"]
         self.assertEqual(calls[0]["tool"], "search_posts_all")
-        self.assertEqual([len(call["arguments"]["ids"]) for call in lookups], [25, 15])
-
-    def test_one_recheck_is_sent_as_a_short_batch(self):
-        st, c = state(), cfg()
-        posted = NOW - timedelta(minutes=70)
-        counted = posted + timedelta(minutes=20)
-        posts = {"9": {
-            "id": "9", "qualified": False, "gone": False, "impressions": 100,
-            "posted_at": jst_iso(posted), "text_raw": "普通", "name": "", "handle": "a",
-            "_counted_ts": int(counted.timestamp()), "_rechecks": 0,
-        }}
-        self.assertEqual(decide_fate(posts["9"], NOW, c), "recheck")
-        self.assertTrue(due_for_recount(posts["9"], NOW, c))
-        calls, _info = make_plan(arm(st, c), posts, NOW, c)
-        lookups = [call for call in calls if call["tool"] == "get_posts_by_ids"]
-        self.assertEqual(calls[0]["tool"], "search_posts_all")
-        self.assertEqual([call["arguments"]["ids"] for call in lookups], [["9"]])
+        self.assertEqual(lookups, [])
 
     def test_stale_paging_moves_since_id_forward(self):
         st, c = state("2130905132120612915"), cfg()

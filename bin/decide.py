@@ -2,7 +2,7 @@
 
 No network. Callers pass posts that an agent already fetched.
 """
-from common import as_int, jst_iso, parse_iso, snowflake_time
+from common import as_int, jst_iso, parse_iso
 from textutil import (collect_gofile_links, collect_gofile_titles, merge_titles, context_text, exclusion_reason, expand_text, format_text,
                     is_foreign, is_retweet, normalize_text, post_body)
 
@@ -77,60 +77,30 @@ def counted_age_minutes(post):
 
 
 def decide_fate(post, now, cfg):
-    """feed, recheck, or drop. Uses numbers already stored. No X call.
+    """feed or drop. Uses fields already stored. No X call.
 
-    A post already in the feed stays. An observation at or before
-    qualify_grace_minutes qualifies when impressions are over the threshold.
-    A later observation, up to qualify_late_hours, qualifies when
-    impressions/age_hours is at least the threshold. Until that age, a post
-    still at or under the threshold is rechecked on every later run. The
-    hourly gap can be 75 minutes, so one look under the threshold is not final.
-    Past qualify_late_hours, it is dropped and not fetched again.
+    A Japanese post with a real gofile.io link is collected immediately,
+    regardless of impression count or post age. There is no recount window.
     """
-    if post.get("qualified"):
+    if post.get("qualified") or post.get("gone"):
         return "feed"
-    age = age_minutes(post, now)
-    if age is None:
-        return "drop"
-    late = float(cfg["qualify_late_hours"]) * 60.0
-    grace = float(cfg["qualify_grace_minutes"])
-    threshold = cfg["impression_threshold"]
-    imp = _has_imp(post)
-    counted = counted_age_minutes(post)
-    obs = counted if counted is not None else age
-    if imp is not None and obs <= grace and imp > threshold:
+    if post.get("gofile_links"):
         return "feed"
-    if imp is not None and grace < obs <= late:
-        hours = max(obs / 60.0, 1.0 / 60.0)
-        if (imp / hours) >= threshold:
-            return "feed"
-    if age > late:
-        return "drop"
-    return "recheck"
+    return "drop"
 
 
 def due_for_recount(post, now, cfg):
-    """Recheck a below-threshold post on each later run, until the late window.
-
-    A count from the last 30 minutes was taken in this run (search or an
-    earlier round). The next hour retries it. Posts already in the feed are
-    not recounted unless recount_qualified is on.
-    """
+    """Feed posts are not recounted unless recount_qualified is on."""
     if post.get("gone"):
         return False
-    if post.get("qualified"):
-        if not cfg.get("recount_qualified"):
-            return False
-        interval = int(cfg["qualified_recount_interval_seconds"])
-        if interval <= 0:
-            return False
-        return now.timestamp() - (post.get("_counted_ts") or 0) >= interval
-    if decide_fate(post, now, cfg) != "recheck":
+    if not post.get("qualified"):
         return False
-    counted = post.get("_counted_ts")
-    if counted and now.timestamp() - float(counted) < 30 * 60:
+    if not cfg.get("recount_qualified"):
         return False
-    return True
+    interval = int(cfg["qualified_recount_interval_seconds"])
+    if interval <= 0:
+        return False
+    return now.timestamp() - (post.get("_counted_ts") or 0) >= interval
 
 
 def plan_batches(ids, batch_size, oldest_wait_hours, max_wait_hours):
@@ -331,11 +301,6 @@ def accept_ready(st, posts, seen, rec, now, cfg):
         posts.pop(pid, None)
         seen[pid] = "dropped"
         return "dropped"
-    if fate == "recheck":
-        rec["qualified"] = False
-        posts[pid] = rec
-        seen[pid] = "recheck"
-        return "recheck"
     rec["qualified"] = True
     posts[pid] = rec
     seen[pid] = "feed"
@@ -357,8 +322,6 @@ def refresh_existing(st, posts, seen, post, users, now, cfg):
     if is_foreign(post, text or p.get("text_raw") or "", cfg):
         remember_excluded(st, posts, seen, pid, "foreign")
         return "excluded"
-    age_before = age_minutes(p, now)
-    was_unqualified = not p.get("qualified")
     apply_metrics(p, post, now)
     text_raw, links = expand_text(text, urls)
     if links:
@@ -379,18 +342,11 @@ def refresh_existing(st, posts, seen, post, users, now, cfg):
     p["norm"] = normalize_text(p.get("text_raw") or "")
     p["gone"] = False
     p.pop("_gone_ts", None)
-    # The single recheck is the observation taken once the post is an hour old.
-    if was_unqualified and age_before is not None and age_before >= float(cfg["qualify_window_minutes"]):
-        p["_rechecks"] = int(p.get("_rechecks") or 0) + 1
     fate = decide_fate(p, now, cfg)
     if fate == "drop":
         posts.pop(pid, None)
         seen[pid] = "dropped"
         return "dropped"
-    if fate == "recheck":
-        p["qualified"] = False
-        seen[pid] = "recheck"
-        return "recheck"
     p["qualified"] = True
     seen[pid] = "feed"
     collapse_text_duplicates(posts, seen)
@@ -417,17 +373,20 @@ def handle_found_post(st, posts, seen, post, users, now, cfg, before_seen):
         action = refresh_existing(st, posts, seen, post, users, now, cfg)
         _clear_pending(st, pid)
         return action
-    # A post dropped while it was still young can show up again when the search
-    # lags behind the watermark. Reopen only that case. Seed, excluded, and
+    # Posts dropped under the old impression cap can show up again during
+    # account-history crawling. Reopen those. A no-gofile id is reopened only
+    # when this payload now has a real gofile.io link. Seed, excluded, and
     # merged ids stay closed.
-    if pid not in posts and seen.get(pid) in ("dropped", "no-gofile"):
-        created = parse_iso(post.get("created_at")) or snowflake_time(pid)
-        late_s = float(cfg["qualify_late_hours"]) * 3600.0
-        if created is not None and (now - created).total_seconds() <= late_s:
+    if pid not in posts and seen.get(pid) == "dropped":
+        seen.pop(pid, None)
+    elif pid not in posts and seen.get(pid) == "no-gofile":
+        if collect_gofile_links(post):
             seen.pop(pid, None)
         else:
             _clear_pending(st, pid)
             return "seen"
+    elif pid not in posts and seen.get(pid) == "recheck":
+        seen.pop(pid, None)
     elif pid in before_seen or (pid in seen and pid not in posts):
         _clear_pending(st, pid)
         return "seen"

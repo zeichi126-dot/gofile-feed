@@ -1,10 +1,10 @@
 # RUNBOOK — 1 時間に 1 回の収集（事前の知識が無いエージェント向け）
 
-目的: `data/gofile-feed.json`（gofile.io へリンクした X の投稿で、表示回数が 5,000 超のもの）を更新し、GitHub へ push する。少なくとも 1 時間に 1 回。
+目的: `data/gofile-feed.json`（gofile.io へリンクした日本語の X の投稿）を更新し、GitHub へ push する。少なくとも 1 時間に 1 回。表示回数や投稿の古さでは落とさない。フィードに出たアカウントの過去の gofile.io 投稿も、同じ手順の中で少しずつ集める。
 
 X のデータは **`x` MCP の `CallDynamicTool` だけ** から取る。スクリプトは X を呼ばない。スクリプトが呼び出し計画を出し、あなたが実行し、スクリプトが結果をマージする。キー、トークン、パスワード、Cookie をリポジトリに置かない。gofile.io の URL を開かない。ページもファイルも取得しない。
 
-予算はスクリプトに入っている（UTC の 1 日あたり最大 100 回、アカウントの「今日の残り」が 200 を切る呼び出しはしない、1 ラウンド最大 20 回、その日の残りを残り時間で割った枠）。上書きしない。計画に従う。計画に無い id を、気を利かせて追加で取得しない。25 件に満たない残りは、スクリプトが次の時間まで持っている。
+予算はスクリプトに入っている（UTC の 1 日あたり最大 360 回、アカウントの「今日の残り」が 200 を切る呼び出しはしない、1 ラウンド最大 20 回、1 回の実行は最大 40 回、そのうちアカウント履歴は最大 12 回）。上書きしない。計画に従う。計画に無い id やハンドルを、気を利かせて追加で取得しない。
 
 標準エラーの次の行が、その回で使った X の呼び出し回数である。
 
@@ -43,7 +43,7 @@ JSON が 1 行出る。`{"run_id", "round", "done", "next_step", "calls": [{"cal
 CallDynamicTool(namespace="x", toolName=<tool>, arguments=<印字された arguments をそのまま>, write_to_file=true)
 ```
 
-同じ並列バッチで全部出す。`arguments` は写すだけ（フィールド、id、トークンを編集しない）。`ids` は配列のまま渡す。25 件を超えて足さない。
+同じ並列バッチで全部出す。`arguments` は写すだけ（フィールド、id、トークン、クエリを編集しない）。`ids` は配列のまま渡す。25 件を超えて足さない。アカウント履歴のクエリにハンドルを足さない。
 
 各呼び出しは `Result written to file: <path>` を返す。どの path がどの `call_id` かは覚えておく。結果が途中で切れて `Full text:` と書かれていても、スクリプトがたどる。あなたは返ってきた path を渡すだけでよい。
 
@@ -55,13 +55,13 @@ CallDynamicTool(namespace="x", toolName=<tool>, arguments=<印字された argum
 cd /workspace/gofile-feed && python3 bin/ingest.py --publish-if-done C1=<path> C2=<path> ...
 ```
 
-- 標準エラーに要約が 1 行出る（フィードの件数、今日使った回数、今日の残り）。その中の `calls this run: N` が、この回の消費。
+- 標準エラーに要約が 1 行出る（フィードの件数、今日使った回数、今日の残り、アカウント履歴の残り）。その中の `calls this run: N` が、この回の消費。
 - 標準出力は Step 1 と同じ形の、次の計画。
   - `"done": false` で `calls` がある: **Step 2** に戻る。call id はラウンドごとに C1 から振り直す。必ず最新の計画の id を使う。
   - `"done": false` で `calls` が空、`wait_seconds` がある: 60 秒待って `python3 bin/plan.py`（`--new-run` なし）。
   - `"done": true`: スクリプトがすでに `bin/publish.sh` を実行している（`generated_at` を更新し、検証し、commit し、push する）。**この回は終わり。**
 
-`"done": true` まで Step 2 に戻る。呼び出しの形は変わらない。毎時必ず検索する。前回から 45 分しか経っていなくても、今日の回数が 100 に達していても、この手順を省略しない。止めるのは `plan.py` が `"done": true` を出したときだけ（その日の上限は `config.json` の 360、アカウントの残りが 200 を切ったとき）。水位より新しい投稿が複数ページあるときは、since の床か 3 時間より古いページまで同じ実行の中で続ける。300 以下の投稿は 4 時間以内なら毎時、25 件ずつ数え直す。
+`"done": true` まで Step 2 に戻る。呼び出しの形は変わらない。毎時必ず検索する。前回から 45 分しか経っていなくても、今日の回数が上限に達していても、この手順を省略しない。止めるのは `plan.py` が `"done": true` を出したときだけ（その日の上限は `config.json` の 360、アカウントの残りが 200 を切ったとき）。水位より新しい投稿が複数ページあるときは、since の床か 4 時間より古いページまで同じ実行の中で続ける。毎時の検索が終わったあと、残りの枠でアカウント履歴を最大 12 回まで進める。履歴の続きは次の時間に回る。
 
 ## うまくいかないとき
 
@@ -74,9 +74,9 @@ cd /workspace/gofile-feed && python3 bin/ingest.py --publish-if-done C1=<path> C
 
 ## スクリプトがすること（参照）
 
-- `bin/plan.py`: 1 ラウンドにつき、優先順に次だけを出す。(1) `search_posts_all`。クエリは `(url:gofile.io OR "gofile.io/d") -is:retweet`。`config.json` の `search_query` をそのまま使う。言語では絞らない。本文・ノート・引用・展開 URL に gofile.io の URL が無い投稿は捨てる。毎時必ず出す。`since_id` は保存してある最新 id より 2 時間古い id、`sort_order=recency`、`max_results=25`。`next_token` は、ページが since の床に達するか 3 時間より古くなるまで続ける（ページの暴走止めは 30）。既読の id が混ざっていても、そこでは止めない。直前が 0 件でも、前回から 45 分でも、検索は出す。(2) リンクの entities か `public_metrics.impression_count` が欠けている投稿だけ `get_posts_by_ids`。25 件ずつ。ただし投稿から 120 分を過ぎているものは、25 件未満でもその回に出す。(3) 300 以下で 4 時間以内の投稿を、毎時 25 件ずつ数え直す。この実行ですでに数えたものは出さない。フィードに入った投稿は初期設定では数え直さない。本文に日本語が無い投稿は計画に残さない。1 時間の上限は 40 回、1 日は 360 回。今日の残りが 200 を切る呼び出しは出さない。100 回では止めない。
-- `bin/ingest.py`: 結果ファイルを読む（切れているときは `Full text:` の先を読む。ファイル内の JSON が複数でも、X の応答らしいものだけマージする）。予算と「X reads left」の行を数える。本文・ノート・引用・展開 URL に gofile.io の URL があるものだけ残す。語句だけの gofile は捨てる。リンク・ハッシュタグ・メンションを除いた本文に日本語（ひらがな・カタカナ・漢字）が無い投稿は捨て、本文は残さない。X の `lang` が ja 以外でも、日本語があれば残す。投稿から 135 分以内の観測で表示回数が 300 より大きければフィードへ。300 以下でも 4 時間以内なら次の時間に数え直す。135 分を過ぎて見たものは、4 時間以内かつ 1 時間あたり 300 以上のとき採用する。4 時間を過ぎた未採用は捨てる。同じ本文（リンクとハッシュタグを除き、空白を畳んだもの）は 1 件にまとめ、表示回数が多い方を残し、他の id は `merged_ids` に入れる。未成年・盗撮の固定語句と `exclude_phrases` に当たった投稿は本文を残さず、件数だけ増やす。普通のリポストは捨て、引用は残す。削除は `gone: true` で 7 日残す。`data/gofile-feed.json` を全体書き直す。 各投稿には、X の応答の `entities.urls[].title` から取った gofile.io リンクの OGP タイトルを `gofile_titles`（URL→タイトル）として保存する。追加の X 呼び出しはしない。タイトルが無いリンクは省く。
-- 状態: `state/state.json`（クエリと `since_id`、予算、実行、保留）、`state/posts.json`（フィードと候補）、`state/seen.json`（見た id 全部。表の 923 件は `seed`）、`state/plan.json`（このラウンドの call_id）。
+- `bin/plan.py`: 1 ラウンドにつき、優先順に次だけを出す。(1) `search_posts_all`。クエリは `(url:gofile.io OR "gofile.io/d") -is:retweet`。`config.json` の `search_query` をそのまま使う。言語では絞らない。本文・ノート・引用・展開 URL に gofile.io の URL が無い投稿は捨てる。毎時必ず出す。`since_id` は保存してある最新 id より 2 時間古い id、`sort_order=recency`、`max_results=25`。`next_token` は、ページが since の床に達するか 4 時間より古くなるまで続ける（ページの暴走止めは 30）。既読の id が混ざっていても、そこでは止めない。直前が 0 件でも、前回から 45 分でも、検索は出す。(2) リンクの entities か `public_metrics.impression_count` が欠けている投稿だけ `get_posts_by_ids`。25 件ずつ。欠けている投稿はすぐ集めるので、25 件未満でもその回に出す。表示回数の数え直しはしない。(3) 毎時の検索と欠けた分の取得が終わったあと、フィードに出たアカウントの過去投稿を `search_posts_all` で集める。クエリは `(from:u1 OR from:u2 OR ...) (url:gofile.io OR "gofile.io/d") -is:retweet`。`search_posts_all` は全期間検索で、クエリは 1,024 文字まで。`from:` はユーザー id の照会が要らず、gofile.io の条件があるので一致した投稿だけが返る。`start_time` は 2006-03-21（全期間。省略すると直近 30 日だけになる）。`since_id` は付けない。1 回の実行で履歴は最大 12 回。続きの `next_token` は `state/state.json` の `accounts.active` に残す。投稿数の多いアカウントから取る。1 時間の上限は 40 回、1 日は 360 回。今日の残りが 200 を切る呼び出しは出さない。
+- `bin/ingest.py`: 結果ファイルを読む（切れているときは `Full text:` の先を読む。ファイル内の JSON が複数でも、X の応答らしいものだけマージする）。予算と「X reads left」の行を数える。本文・ノート・引用・展開 URL に gofile.io の URL があるものだけ残す。語句だけの gofile は捨てる。リンク・ハッシュタグ・メンションを除いた本文に日本語（ひらがな・カタカナ・漢字）が無い投稿は捨て、本文は残さない。X の `lang` が ja 以外でも、日本語があれば残す。条件を満たした投稿は、表示回数や投稿時刻に関係なくすぐフィードへ入れる。以前、表示回数不足で `seen.json` に `dropped` と書いた id は、履歴検索などで再び見つかれば入れ直す。同じ本文（リンクとハッシュタグを除き、空白を畳んだもの）は 1 件にまとめ、表示回数が多い方を残し、他の id は `merged_ids` に入れる。未成年・盗撮の固定語句と `exclude_phrases` に当たった投稿は本文を残さず、件数だけ増やす。普通のリポストは捨て、引用は残す。削除は `gone: true` で 7 日残す。`data/gofile-feed.json` を全体書き直す。各投稿には、X の応答の `entities.urls[].title` から取った gofile.io リンクの OGP タイトルを `gofile_titles`（URL→タイトル）として保存する。追加の X 呼び出しはしない。タイトルが無いリンクは省く。フィードに出たハンドルは `accounts.handles` に積み、一度取り切ったハンドルは `done` のままにする。
+- 状態: `state/state.json`（クエリと `since_id`、予算、実行、保留、アカウント履歴）、`state/posts.json`（フィードの投稿）、`state/seen.json`（見た id 全部。表の 923 件は `seed`）、`state/plan.json`（このラウンドの call_id）。
 
 閲覧ページはリポジトリ直下の `index.html` です。`bin/publish.sh` は `git add data state` だけなので、このファイルは毎時の更新で上書きされません。
 

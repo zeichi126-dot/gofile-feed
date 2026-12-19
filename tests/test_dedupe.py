@@ -83,17 +83,17 @@ class DedupeTest(unittest.TestCase):
         self.assertEqual(self.st["excluded_counts"]["minor"], 1)
         self.assertEqual(self.posts, {})
 
-    def test_over_300_within_the_hour_is_in_the_feed(self):
+    def test_low_impressions_are_in_the_feed_immediately(self):
         young = NOW - timedelta(minutes=30)
-        low = rec("12", 200)
+        low = rec("12", 2)
         low["posted_at"] = jst_iso(young)
         low["_counted_ts"] = int(NOW.timestamp())
         high = rec("13", 501, "別の本文")
         high["posted_at"] = jst_iso(young)
         high["_counted_ts"] = int(NOW.timestamp())
-        self.assertEqual(accept_ready(self.st, self.posts, self.seen, low, NOW, self.cfg), "recheck")
+        self.assertEqual(accept_ready(self.st, self.posts, self.seen, low, NOW, self.cfg), "feed")
         self.assertEqual(accept_ready(self.st, self.posts, self.seen, high, NOW, self.cfg), "feed")
-        self.assertFalse(self.posts["12"]["qualified"])
+        self.assertTrue(self.posts["12"]["qualified"])
         self.assertTrue(self.posts["13"]["qualified"])
 
 

@@ -318,7 +318,7 @@
     if (!state.posts.length) {
       title.textContent = "まだ投稿はありません";
       var p = document.createElement("p");
-      p.textContent = "1時間ごとに探しにいきます。投稿から2時間で300インプを超えた投稿が、新しい順でここに並びます。";
+      p.textContent = "1時間ごとに探しにいきます。gofile.io へのリンクがある日本語の投稿が、新しい順でここに並びます。見つけたアカウントの過去の投稿も集めます。";
       box.append(title, p);
     } else {
       title.textContent = "一致する投稿がありません";
