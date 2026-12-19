@@ -51,8 +51,8 @@
     "sabeswari1",
     "212Pasco"
    ],
-   "next_token": "b26v89c19zqg8o3juzrvyhxifcqoiejee6ijcmuhutlz1",
-   "pages": 12,
+   "next_token": "b26v89c19zqg8o3juzoypheccv8pvgow3hfbltgvcrgcd",
+   "pages": 24,
    "query": "(from:sukebe_ibaraki OR from:tRh3DgrVJQSaR2T OR from:anka2105 OR from:AmayaGrantyg OR from:Icezh3t OR from:KristieLav39832 OR from:ManikaPancoast OR from:nekoneko295311 OR from:HzOEnmH8og03J OR from:JerrysSenat OR from:TawannaFordham OR from:alexandraway33 OR from:frattuncel OR from:NaijaLeaders OR from:SFarkus20648 OR from:anggi_belibers OR from:arturs_zep OR from:ayebieeber OR from:baetool_world OR from:bonbon0625t OR from:emilyyhorgan OR from:goodbyepjy OR from:julius_miti OR from:miyabi___kun OR from:sofiemote OR from:unyunyunyu_haha OR from:MaddaayTalon OR from:MarinoniMarco13 OR from:SamKennedy78354 OR from:aoi1110y OR from:celinegrundy OR from:fountaine_chloe OR from:i_liato OR from:nicole66rm8 OR from:saude234566789 OR from:shio__iro OR from:00000000abct OR from:Damon_Montrice OR from:H23WsnCJlL5Nx OR from:Myonmyon021 OR from:Zchexsdw9 OR from:exywcj OR from:mama72920528 OR from:njbvjp OR from:rknk1145 OR from:ryohtaa OR from:sabeswari1 OR from:212Pasco) (url:gofile.io OR \"gofile.io/d\") -is:retweet",
    "start_time": "2006-03-21T00:00:00Z"
   },
@@ -148,7 +148,7 @@
     "status": "pending"
    },
    "AmayaGrantyg": {
-    "feed_posts": 10,
+    "feed_posts": 14,
     "pages": 0,
     "status": "active"
    },
@@ -248,7 +248,7 @@
     "status": "pending"
    },
    "Damon_Montrice": {
-    "feed_posts": 4,
+    "feed_posts": 7,
     "pages": 0,
     "status": "active"
    },
@@ -548,7 +548,7 @@
     "status": "pending"
    },
    "MaddaayTalon": {
-    "feed_posts": 5,
+    "feed_posts": 7,
     "pages": 0,
     "status": "active"
    },
@@ -603,7 +603,7 @@
     "status": "active"
    },
    "NaijaLeaders": {
-    "feed_posts": 6,
+    "feed_posts": 9,
     "pages": 0,
     "status": "active"
    },
@@ -718,7 +718,7 @@
     "status": "pending"
    },
    "SFarkus20648": {
-    "feed_posts": 8,
+    "feed_posts": 9,
     "pages": 0,
     "status": "active"
    },
@@ -728,7 +728,7 @@
     "status": "pending"
    },
    "SamKennedy78354": {
-    "feed_posts": 5,
+    "feed_posts": 6,
     "pages": 0,
     "status": "active"
    },
@@ -893,7 +893,7 @@
     "status": "pending"
    },
    "anggi_belibers": {
-    "feed_posts": 6,
+    "feed_posts": 7,
     "pages": 0,
     "status": "active"
    },
@@ -918,12 +918,12 @@
     "status": "pending"
    },
    "aoi1110y": {
-    "feed_posts": 5,
+    "feed_posts": 7,
     "pages": 0,
     "status": "active"
    },
    "arturs_zep": {
-    "feed_posts": 6,
+    "feed_posts": 8,
     "pages": 0,
     "status": "active"
    },
@@ -933,12 +933,12 @@
     "status": "pending"
    },
    "ayebieeber": {
-    "feed_posts": 6,
+    "feed_posts": 8,
     "pages": 0,
     "status": "active"
    },
    "baetool_world": {
-    "feed_posts": 6,
+    "feed_posts": 9,
     "pages": 0,
     "status": "active"
    },
@@ -1143,7 +1143,7 @@
     "status": "pending"
    },
    "emilyyhorgan": {
-    "feed_posts": 6,
+    "feed_posts": 7,
     "pages": 0,
     "status": "active"
    },
@@ -1213,7 +1213,7 @@
     "status": "pending"
    },
    "fountaine_chloe": {
-    "feed_posts": 5,
+    "feed_posts": 9,
     "pages": 0,
     "status": "active"
    },
@@ -1258,7 +1258,7 @@
     "status": "pending"
    },
    "goodbyepjy": {
-    "feed_posts": 6,
+    "feed_posts": 9,
     "pages": 0,
     "status": "active"
    },
@@ -1403,7 +1403,7 @@
     "status": "pending"
    },
    "julius_miti": {
-    "feed_posts": 6,
+    "feed_posts": 9,
     "pages": 0,
     "status": "active"
    },
@@ -1598,7 +1598,7 @@
     "status": "pending"
    },
    "miyabi___kun": {
-    "feed_posts": 7,
+    "feed_posts": 10,
     "pages": 0,
     "status": "active"
    },
@@ -1643,7 +1643,7 @@
     "status": "pending"
    },
    "nekoneko295311": {
-    "feed_posts": 9,
+    "feed_posts": 18,
     "pages": 0,
     "status": "active"
    },
@@ -1833,7 +1833,7 @@
     "status": "pending"
    },
    "ryohtaa": {
-    "feed_posts": 4,
+    "feed_posts": 8,
     "pages": 0,
     "status": "active"
    },
@@ -1853,7 +1853,7 @@
     "status": "pending"
    },
    "saude234566789": {
-    "feed_posts": 5,
+    "feed_posts": 7,
     "pages": 0,
     "status": "active"
    },
@@ -1903,7 +1903,7 @@
     "status": "pending"
    },
    "sofiemote": {
-    "feed_posts": 6,
+    "feed_posts": 9,
     "pages": 0,
     "status": "active"
    },
@@ -1923,7 +1923,7 @@
     "status": "pending"
    },
    "tRh3DgrVJQSaR2T": {
-    "feed_posts": 14,
+    "feed_posts": 29,
     "pages": 0,
     "status": "active"
    },
@@ -1988,7 +1988,7 @@
     "status": "pending"
    },
    "unyunyunyu_haha": {
-    "feed_posts": 6,
+    "feed_posts": 9,
     "pages": 0,
     "status": "active"
    },
@@ -2101,24 +2101,24 @@
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 62,
+  "used": 78,
   "utc_day": "2026-12-19"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 720,
-  "minor": 150,
+  "foreign": 729,
+  "minor": 153,
   "phrase": 0,
   "voyeur": 28
  },
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 32,
+   "last_new": 21,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2134290982246216092"
+   "since_id": "2134304894891016273"
   }
  },
  "run": {
@@ -2126,26 +2126,19 @@
   "allowance": 40,
   "closed": true,
   "forward_done": true,
-  "id": "20261219T141330Z-29bd4a",
-  "new_posts": 11,
+  "id": "20261219T151553Z-37cd1d",
+  "new_posts": 57,
   "pages": 4,
   "recounted": [],
   "round": 16,
-  "search_new": 32,
+  "search_new": 21,
   "searched": true,
-  "started_at": "2026-12-19T23:13:30+09:00",
+  "started_at": "2026-12-20T00:15:53+09:00",
   "sweep_done": true,
   "used": 16
  },
  "stats": {
   "runs": [
-   {
-    "id": "20261217T091255Z-25a60b",
-    "new_posts": 0,
-    "search_new": 8,
-    "started_at": "2026-12-17T18:12:55+09:00",
-    "used": 4
-   },
    {
     "id": "20261217T101755Z-654932",
     "new_posts": 0,
@@ -2473,6 +2466,13 @@
     "new_posts": 11,
     "search_new": 32,
     "started_at": "2026-12-19T23:13:30+09:00",
+    "used": 16
+   },
+   {
+    "id": "20261219T151553Z-37cd1d",
+    "new_posts": 57,
+    "search_new": 21,
+    "started_at": "2026-12-20T00:15:53+09:00",
     "used": 16
    }
   ]
