@@ -1,5 +1,18 @@
 {
- "run_id": "20261220T142128Z-a25fe0",
- "round": 7,
- "calls": {}
+ "run_id": "20261220T152154Z-66e8a0",
+ "round": 5,
+ "calls": {
+  "C1": {
+   "kind": "account",
+   "tool": "search_posts_all",
+   "handles": [
+    "dfg8i5bf",
+    "nanowx4",
+    "snqtc"
+   ],
+   "query": "(from:dfg8i5bf OR from:nanowx4 OR from:snqtc) (url:gofile.io OR \"gofile.io/d\") -is:retweet",
+   "page": "next",
+   "call_id": "C1"
+  }
+ }
 }
