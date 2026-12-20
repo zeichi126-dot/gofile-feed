@@ -250,7 +250,7 @@
    },
    "Cristianhg5": {
     "crawled_at": "2026-12-20T12:20:38+09:00",
-    "feed_posts": 1,
+    "feed_posts": 2,
     "pages": 6,
     "status": "done"
    },
@@ -946,7 +946,7 @@
    },
    "SLuniewska": {
     "crawled_at": "2026-12-20T07:18:36+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 32,
     "status": "done"
    },
@@ -1390,7 +1390,7 @@
    },
    "cg2trx": {
     "crawled_at": "2026-12-20T02:14:43+09:00",
-    "feed_posts": 3,
+    "feed_posts": 5,
     "pages": 16,
     "status": "done"
    },
@@ -2296,7 +2296,7 @@
    },
    "nicole66rm8": {
     "crawled_at": "2026-12-20T01:20:23+09:00",
-    "feed_posts": 7,
+    "feed_posts": 8,
     "pages": 31,
     "status": "done"
    },
@@ -2482,7 +2482,7 @@
    },
    "rEAwyb278O4837": {
     "crawled_at": "2026-12-20T03:13:30+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 12,
     "status": "done"
    },
@@ -2710,7 +2710,7 @@
    },
    "sofiemote": {
     "crawled_at": "2026-12-20T01:20:23+09:00",
-    "feed_posts": 9,
+    "feed_posts": 10,
     "pages": 31,
     "status": "done"
    },
@@ -2746,7 +2746,7 @@
    },
    "tania_waters": {
     "crawled_at": "2026-12-20T12:21:14+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 5,
     "status": "done"
    },
@@ -2782,7 +2782,7 @@
    },
    "tn2009tn": {
     "crawled_at": "2026-12-20T12:21:14+09:00",
-    "feed_posts": 1,
+    "feed_posts": 2,
     "pages": 5,
     "status": "done"
    },
@@ -2794,7 +2794,7 @@
    },
    "tonyfusco": {
     "crawled_at": "2026-12-20T12:21:14+09:00",
-    "feed_posts": 1,
+    "feed_posts": 2,
     "pages": 5,
     "status": "done"
    },
@@ -2830,7 +2830,7 @@
    },
    "unyunyunyu_haha": {
     "crawled_at": "2026-12-20T01:20:23+09:00",
-    "feed_posts": 10,
+    "feed_posts": 11,
     "pages": 31,
     "status": "done"
    },
@@ -2866,7 +2866,7 @@
    },
    "verasimas": {
     "crawled_at": "2026-12-20T12:21:14+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 5,
     "status": "done"
    },
@@ -2938,7 +2938,7 @@
    },
    "yukiko9121": {
     "crawled_at": "2026-12-20T12:21:14+09:00",
-    "feed_posts": 1,
+    "feed_posts": 2,
     "pages": 5,
     "status": "done"
    },
@@ -2956,7 +2956,7 @@
    },
    "zahidhazarwi11": {
     "crawled_at": "2026-12-20T12:21:14+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 5,
     "status": "done"
    },
@@ -2981,12 +2981,12 @@
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 105,
+  "used": 108,
   "utc_day": "2026-12-20"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 992,
+  "foreign": 999,
   "minor": 192,
   "phrase": 0,
   "voyeur": 36
@@ -2994,38 +2994,31 @@
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 14,
+   "last_new": 23,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2134682665966305640"
+   "since_id": "2134699348919521619"
   }
  },
  "run": {
-  "account_calls": 1,
+  "account_calls": 0,
   "allowance": 40,
   "closed": true,
   "forward_done": true,
-  "id": "20261220T161416Z-f6a84b",
-  "new_posts": 10,
+  "id": "20261220T171858Z-94b8b1",
+  "new_posts": 15,
   "pages": 3,
   "recounted": [],
-  "round": 4,
-  "search_new": 14,
+  "round": 3,
+  "search_new": 23,
   "searched": true,
-  "started_at": "2026-12-21T01:14:16+09:00",
+  "started_at": "2026-12-21T02:18:58+09:00",
   "sweep_done": true,
-  "used": 4
+  "used": 3
  },
  "stats": {
   "runs": [
-   {
-    "id": "20261218T111727Z-7558eb",
-    "new_posts": 0,
-    "search_new": 16,
-    "started_at": "2026-12-18T20:17:27+09:00",
-    "used": 4
-   },
    {
     "id": "20261218T142318Z-a8021c",
     "new_posts": 28,
@@ -3354,6 +3347,13 @@
     "search_new": 14,
     "started_at": "2026-12-21T01:14:16+09:00",
     "used": 4
+   },
+   {
+    "id": "20261220T171858Z-94b8b1",
+    "new_posts": 15,
+    "search_new": 23,
+    "started_at": "2026-12-21T02:18:58+09:00",
+    "used": 3
    }
   ]
  },
