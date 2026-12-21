@@ -136,7 +136,7 @@
    },
    "AndreaJ13364959": {
     "crawled_at": "2026-12-20T04:21:42+09:00",
-    "feed_posts": 1,
+    "feed_posts": 2,
     "pages": 7,
     "status": "done"
    },
@@ -550,7 +550,7 @@
    },
    "Icezh3t": {
     "crawled_at": "2026-12-20T01:20:23+09:00",
-    "feed_posts": 13,
+    "feed_posts": 14,
     "pages": 31,
     "status": "done"
    },
@@ -2980,7 +2980,7 @@
    },
    "soonbadies": {
     "crawled_at": "2026-12-22T05:21:39+09:00",
-    "feed_posts": 1,
+    "feed_posts": 2,
     "pages": 2,
     "status": "done"
    },
@@ -3282,12 +3282,12 @@
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 99,
+  "used": 102,
   "utc_day": "2026-12-21"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 1140,
+  "foreign": 1144,
   "minor": 215,
   "phrase": 0,
   "voyeur": 46
@@ -3295,38 +3295,31 @@
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 20,
+   "last_new": 7,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2135137234227487210"
+   "since_id": "2135146833810960640"
   }
  },
  "run": {
-  "account_calls": 2,
+  "account_calls": 0,
   "allowance": 40,
   "closed": true,
   "forward_done": true,
-  "id": "20261221T221713Z-620200",
+  "id": "20261221T231457Z-4b6ae4",
   "new_posts": 3,
   "pages": 3,
   "recounted": [],
-  "round": 5,
-  "search_new": 20,
+  "round": 3,
+  "search_new": 7,
   "searched": true,
-  "started_at": "2026-12-22T07:17:13+09:00",
+  "started_at": "2026-12-22T08:14:57+09:00",
   "sweep_done": true,
-  "used": 5
+  "used": 3
  },
  "stats": {
   "runs": [
-   {
-    "id": "20261219T181253Z-86d866",
-    "new_posts": 15,
-    "search_new": 29,
-    "started_at": "2026-12-20T03:12:53+09:00",
-    "used": 15
-   },
    {
     "id": "20261219T192112Z-a02b85",
     "new_posts": 38,
@@ -3655,6 +3648,13 @@
     "search_new": 20,
     "started_at": "2026-12-22T07:17:13+09:00",
     "used": 5
+   },
+   {
+    "id": "20261221T231457Z-4b6ae4",
+    "new_posts": 3,
+    "search_new": 7,
+    "started_at": "2026-12-22T08:14:57+09:00",
+    "used": 3
    }
   ]
  },
