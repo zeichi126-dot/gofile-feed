@@ -1234,7 +1234,7 @@
    },
    "ako_si_alain": {
     "crawled_at": "2026-12-22T02:20:16+09:00",
-    "feed_posts": 1,
+    "feed_posts": 2,
     "pages": 2,
     "status": "done"
    },
@@ -1912,7 +1912,7 @@
    },
    "hanmakanma2gou": {
     "crawled_at": "2026-12-20T12:20:38+09:00",
-    "feed_posts": 3,
+    "feed_posts": 4,
     "pages": 6,
     "status": "done"
    },
@@ -1930,7 +1930,7 @@
    },
    "herman_marien": {
     "crawled_at": "2026-12-20T15:17:29+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 2,
     "status": "done"
    },
@@ -3200,6 +3200,12 @@
     "pages": 2,
     "status": "done"
    },
+   "yamamoto__1234": {
+    "crawled_at": "2026-12-22T07:17:28+09:00",
+    "feed_posts": 2,
+    "pages": 2,
+    "status": "done"
+   },
    "yan_lukinha": {
     "crawled_at": "2026-12-20T12:21:14+09:00",
     "feed_posts": 2,
@@ -3222,6 +3228,12 @@
     "crawled_at": "2026-12-20T03:13:30+09:00",
     "feed_posts": 4,
     "pages": 12,
+    "status": "done"
+   },
+   "yuhi0116jiyon20": {
+    "crawled_at": "2026-12-22T07:17:28+09:00",
+    "feed_posts": 1,
+    "pages": 2,
     "status": "done"
    },
    "yukiko9121": {
@@ -3270,51 +3282,44 @@
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 94,
+  "used": 99,
   "utc_day": "2026-12-21"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 1132,
-  "minor": 214,
+  "foreign": 1140,
+  "minor": 215,
   "phrase": 0,
   "voyeur": 46
  },
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 24,
+   "last_new": 20,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2135122135236436395"
+   "since_id": "2135137234227487210"
   }
  },
  "run": {
-  "account_calls": 0,
+  "account_calls": 2,
   "allowance": 40,
   "closed": true,
   "forward_done": true,
-  "id": "20261221T211755Z-480ee5",
-  "new_posts": 0,
+  "id": "20261221T221713Z-620200",
+  "new_posts": 3,
   "pages": 3,
   "recounted": [],
-  "round": 3,
-  "search_new": 24,
+  "round": 5,
+  "search_new": 20,
   "searched": true,
-  "started_at": "2026-12-22T06:17:55+09:00",
+  "started_at": "2026-12-22T07:17:13+09:00",
   "sweep_done": true,
-  "used": 3
+  "used": 5
  },
  "stats": {
   "runs": [
-   {
-    "id": "20261219T171402Z-6c9c86",
-    "new_posts": 19,
-    "search_new": 20,
-    "started_at": "2026-12-20T02:14:02+09:00",
-    "used": 15
-   },
    {
     "id": "20261219T181253Z-86d866",
     "new_posts": 15,
@@ -3643,6 +3648,13 @@
     "search_new": 24,
     "started_at": "2026-12-22T06:17:55+09:00",
     "used": 3
+   },
+   {
+    "id": "20261221T221713Z-620200",
+    "new_posts": 3,
+    "search_new": 20,
+    "started_at": "2026-12-22T07:17:13+09:00",
+    "used": 5
    }
   ]
  },
