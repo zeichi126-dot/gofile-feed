@@ -3126,51 +3126,44 @@
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 39,
+  "used": 42,
   "utc_day": "2026-12-21"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 1073,
-  "minor": 200,
+  "foreign": 1077,
+  "minor": 203,
   "phrase": 0,
   "voyeur": 41
  },
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 18,
+   "last_new": 29,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2134924834736058770"
+   "since_id": "2134940505188520108"
   }
  },
  "run": {
-  "account_calls": 2,
+  "account_calls": 0,
   "allowance": 40,
   "closed": true,
   "forward_done": true,
-  "id": "20261221T081216Z-67eb54",
-  "new_posts": 11,
+  "id": "20261221T092110Z-8019cd",
+  "new_posts": 0,
   "pages": 3,
   "recounted": [],
-  "round": 5,
-  "search_new": 18,
+  "round": 3,
+  "search_new": 29,
   "searched": true,
-  "started_at": "2026-12-21T17:12:16+09:00",
+  "started_at": "2026-12-21T18:21:10+09:00",
   "sweep_done": true,
-  "used": 5
+  "used": 3
  },
  "stats": {
   "runs": [
-   {
-    "id": "20261219T051855Z-d77a68",
-    "new_posts": 4,
-    "search_new": 9,
-    "started_at": "2026-12-19T14:18:55+09:00",
-    "used": 2
-   },
    {
     "id": "20261219T061449Z-8cf288",
     "new_posts": 3,
@@ -3499,6 +3492,13 @@
     "search_new": 18,
     "started_at": "2026-12-21T17:12:16+09:00",
     "used": 5
+   },
+   {
+    "id": "20261221T092110Z-8019cd",
+    "new_posts": 0,
+    "search_new": 29,
+    "started_at": "2026-12-21T18:21:10+09:00",
+    "used": 3
    }
   ]
  },
