@@ -1,19 +1,5 @@
 {
- "run_id": "20261221T152639Z-25640f",
- "round": 5,
- "calls": {
-  "C1": {
-   "kind": "account",
-   "tool": "search_posts_all",
-   "handles": [
-    "BBT__",
-    "MorganCunnq_",
-    "fansammbookaa",
-    "godfile_io"
-   ],
-   "query": "(from:BBT__ OR from:MorganCunnq_ OR from:fansammbookaa OR from:godfile_io) (url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "page": "next",
-   "call_id": "C1"
-  }
- }
+ "run_id": "20261221T161831Z-099025",
+ "round": 6,
+ "calls": {}
 }
