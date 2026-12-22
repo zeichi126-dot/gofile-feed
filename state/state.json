@@ -40,7 +40,7 @@
    },
    "212Pasco": {
     "crawled_at": "2026-12-20T01:20:23+09:00",
-    "feed_posts": 3,
+    "feed_posts": 4,
     "pages": 31,
     "status": "done"
    },
@@ -814,7 +814,7 @@
    },
    "Maria_40000": {
     "crawled_at": "2026-12-20T07:18:36+09:00",
-    "feed_posts": 4,
+    "feed_posts": 5,
     "pages": 32,
     "status": "done"
    },
@@ -1036,7 +1036,7 @@
    },
    "SFarkus20648": {
     "crawled_at": "2026-12-20T01:20:23+09:00",
-    "feed_posts": 9,
+    "feed_posts": 10,
     "pages": 31,
     "status": "done"
    },
@@ -1996,7 +1996,7 @@
    },
    "i_am_nafeesah": {
     "crawled_at": "2026-12-20T12:20:57+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 5,
     "status": "done"
    },
@@ -3337,51 +3337,44 @@
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 20,
+  "used": 23,
   "utc_day": "2026-12-22"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 1175,
+  "foreign": 1179,
   "minor": 238,
   "phrase": 0,
-  "voyeur": 46
+  "voyeur": 47
  },
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 27,
+   "last_new": 10,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2135227952686411787"
+   "since_id": "2135237786601136357"
   }
  },
  "run": {
-  "account_calls": 3,
+  "account_calls": 0,
   "allowance": 40,
   "closed": true,
   "forward_done": true,
-  "id": "20261222T042103Z-410ecc",
-  "new_posts": 9,
+  "id": "20261222T051208Z-a2c933",
+  "new_posts": 4,
   "pages": 3,
   "recounted": [],
-  "round": 6,
-  "search_new": 27,
+  "round": 3,
+  "search_new": 10,
   "searched": true,
-  "started_at": "2026-12-22T13:21:03+09:00",
+  "started_at": "2026-12-22T14:12:08+09:00",
   "sweep_done": true,
-  "used": 6
+  "used": 3
  },
  "stats": {
   "runs": [
-   {
-    "id": "20261220T032010Z-a165fd",
-    "new_posts": 1,
-    "search_new": 29,
-    "started_at": "2026-12-20T12:20:10+09:00",
-    "used": 14
-   },
    {
     "id": "20261220T041612Z-89c84e",
     "new_posts": 0,
@@ -3710,6 +3703,13 @@
     "search_new": 27,
     "started_at": "2026-12-22T13:21:03+09:00",
     "used": 6
+   },
+   {
+    "id": "20261222T051208Z-a2c933",
+    "new_posts": 4,
+    "search_new": 10,
+    "started_at": "2026-12-22T14:12:08+09:00",
+    "used": 3
    }
   ]
  },
