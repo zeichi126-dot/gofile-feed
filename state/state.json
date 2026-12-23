@@ -292,7 +292,7 @@
    },
    "CanlasGrace": {
     "crawled_at": "2026-12-20T04:21:42+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 7,
     "status": "done"
    },
@@ -1666,7 +1666,7 @@
    },
    "cati_76": {
     "crawled_at": "2026-12-20T07:18:36+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 32,
     "status": "done"
    },
@@ -2538,6 +2538,12 @@
     "crawled_at": "2026-12-20T12:20:57+09:00",
     "feed_posts": 1,
     "pages": 5,
+    "status": "done"
+   },
+   "lin22142000": {
+    "crawled_at": "2026-12-23T11:17:51+09:00",
+    "feed_posts": 1,
+    "pages": 2,
     "status": "done"
    },
    "lindawindaudt7": {
@@ -3674,24 +3680,24 @@
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 11,
+  "used": 17,
   "utc_day": "2026-12-23"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 1263,
+  "foreign": 1285,
   "minor": 250,
   "phrase": 0,
-  "voyeur": 55
+  "voyeur": 56
  },
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 13,
+   "last_new": 41,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2135543716068950198"
+   "since_id": "2135560271800508656"
   }
  },
  "run": {
@@ -3699,26 +3705,19 @@
   "allowance": 40,
   "closed": true,
   "forward_done": true,
-  "id": "20261223T012036Z-28c4b8",
-  "new_posts": 11,
-  "pages": 3,
+  "id": "20261223T021735Z-0befdb",
+  "new_posts": 3,
+  "pages": 4,
   "recounted": [],
-  "round": 5,
-  "search_new": 13,
+  "round": 6,
+  "search_new": 41,
   "searched": true,
-  "started_at": "2026-12-23T10:20:36+09:00",
+  "started_at": "2026-12-23T11:17:35+09:00",
   "sweep_done": true,
-  "used": 5
+  "used": 6
  },
  "stats": {
   "runs": [
-   {
-    "id": "20261221T011227Z-33cd1e",
-    "new_posts": 10,
-    "search_new": 12,
-    "started_at": "2026-12-21T10:12:27+09:00",
-    "used": 5
-   },
    {
     "id": "20261221T021350Z-d59b89",
     "new_posts": 8,
@@ -4047,6 +4046,13 @@
     "search_new": 13,
     "started_at": "2026-12-23T10:20:36+09:00",
     "used": 5
+   },
+   {
+    "id": "20261223T021735Z-0befdb",
+    "new_posts": 3,
+    "search_new": 41,
+    "started_at": "2026-12-23T11:17:35+09:00",
+    "used": 6
    }
   ]
  },
