@@ -332,6 +332,12 @@
     "pages": 7,
     "status": "done"
    },
+   "Dallinherm": {
+    "crawled_at": "2026-12-23T10:20:49+09:00",
+    "feed_posts": 1,
+    "pages": 2,
+    "status": "done"
+   },
    "Damon_Montrice": {
     "crawled_at": "2026-12-20T01:20:23+09:00",
     "feed_posts": 8,
@@ -478,7 +484,7 @@
    },
    "Fabianadl2": {
     "crawled_at": "2026-12-21T20:13:45+09:00",
-    "feed_posts": 1,
+    "feed_posts": 2,
     "pages": 2,
     "status": "done"
    },
@@ -486,6 +492,12 @@
     "crawled_at": "2026-12-20T08:18:57+09:00",
     "feed_posts": 2,
     "pages": 21,
+    "status": "done"
+   },
+   "FadillaListanty": {
+    "crawled_at": "2026-12-23T10:20:49+09:00",
+    "feed_posts": 1,
+    "pages": 2,
     "status": "done"
    },
    "FahriCandra1": {
@@ -640,7 +652,7 @@
    },
    "Icetymd": {
     "crawled_at": "2026-12-21T14:19:59+09:00",
-    "feed_posts": 3,
+    "feed_posts": 4,
     "pages": 2,
     "status": "done"
    },
@@ -860,6 +872,12 @@
     "pages": 32,
     "status": "done"
    },
+   "Latiumfest": {
+    "crawled_at": "2026-12-23T10:20:49+09:00",
+    "feed_posts": 1,
+    "pages": 2,
+    "status": "done"
+   },
    "LavernSola34184": {
     "crawled_at": "2026-12-20T02:14:43+09:00",
     "feed_posts": 8,
@@ -936,6 +954,12 @@
     "crawled_at": "2026-12-20T07:18:36+09:00",
     "feed_posts": 2,
     "pages": 32,
+    "status": "done"
+   },
+   "Mehmet28841191": {
+    "crawled_at": "2026-12-23T10:20:49+09:00",
+    "feed_posts": 1,
+    "pages": 2,
     "status": "done"
    },
    "MfishAshlee": {
@@ -1144,13 +1168,13 @@
    },
    "SFarkus20648": {
     "crawled_at": "2026-12-20T01:20:23+09:00",
-    "feed_posts": 12,
+    "feed_posts": 13,
     "pages": 31,
     "status": "done"
    },
    "SLuniewska": {
     "crawled_at": "2026-12-20T07:18:36+09:00",
-    "feed_posts": 3,
+    "feed_posts": 4,
     "pages": 32,
     "status": "done"
    },
@@ -1242,6 +1266,12 @@
     "crawled_at": "2026-12-20T01:20:23+09:00",
     "feed_posts": 7,
     "pages": 31,
+    "status": "done"
+   },
+   "Teruakida": {
+    "crawled_at": "2026-12-23T10:20:49+09:00",
+    "feed_posts": 1,
+    "pages": 2,
     "status": "done"
    },
    "ThomasLisa39286": {
@@ -1378,7 +1408,7 @@
    },
    "ako_si_alain": {
     "crawled_at": "2026-12-22T02:20:16+09:00",
-    "feed_posts": 3,
+    "feed_posts": 4,
     "pages": 2,
     "status": "done"
    },
@@ -1660,7 +1690,7 @@
    },
    "celinegrundy": {
     "crawled_at": "2026-12-20T01:20:23+09:00",
-    "feed_posts": 8,
+    "feed_posts": 9,
     "pages": 31,
     "status": "done"
    },
@@ -1704,6 +1734,12 @@
     "crawled_at": "2026-12-20T08:18:57+09:00",
     "feed_posts": 1,
     "pages": 21,
+    "status": "done"
+   },
+   "crackentrance": {
+    "crawled_at": "2026-12-23T10:20:49+09:00",
+    "feed_posts": 1,
+    "pages": 2,
     "status": "done"
    },
    "cristynaollive1": {
@@ -1818,6 +1854,12 @@
     "crawled_at": "2026-12-20T08:18:57+09:00",
     "feed_posts": 5,
     "pages": 21,
+    "status": "done"
+   },
+   "elianabelem25": {
+    "crawled_at": "2026-12-23T10:20:49+09:00",
+    "feed_posts": 1,
+    "pages": 2,
     "status": "done"
    },
    "elikanoormets": {
@@ -2044,7 +2086,13 @@
    },
    "godfile_io": {
     "crawled_at": "2026-12-22T01:18:44+09:00",
-    "feed_posts": 3,
+    "feed_posts": 4,
+    "pages": 2,
+    "status": "done"
+   },
+   "gono_kotkat_165": {
+    "crawled_at": "2026-12-23T10:20:49+09:00",
+    "feed_posts": 1,
     "pages": 2,
     "status": "done"
    },
@@ -2201,6 +2249,12 @@
    "jaddwatches": {
     "crawled_at": "2026-12-21T14:19:59+09:00",
     "feed_posts": 3,
+    "pages": 2,
+    "status": "done"
+   },
+   "jamat_e_islami3": {
+    "crawled_at": "2026-12-23T10:20:49+09:00",
+    "feed_posts": 1,
     "pages": 2,
     "status": "done"
    },
@@ -2496,6 +2550,12 @@
     "crawled_at": "2026-12-20T12:20:57+09:00",
     "feed_posts": 2,
     "pages": 5,
+    "status": "done"
+   },
+   "lisa_young76179": {
+    "crawled_at": "2026-12-23T10:20:49+09:00",
+    "feed_posts": 1,
+    "pages": 2,
     "status": "done"
    },
    "lospertegaces": {
@@ -3014,6 +3074,12 @@
     "pages": 5,
     "status": "done"
    },
+   "reallllll_llll": {
+    "crawled_at": "2026-12-23T10:20:49+09:00",
+    "feed_posts": 1,
+    "pages": 2,
+    "status": "done"
+   },
    "redman200887": {
     "crawled_at": "2026-12-20T12:21:14+09:00",
     "feed_posts": 2,
@@ -3064,7 +3130,7 @@
    },
    "rode5978": {
     "crawled_at": "2026-12-20T17:18:57+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 2,
     "status": "done"
    },
@@ -3148,7 +3214,7 @@
    },
    "scimone66": {
     "crawled_at": "2026-12-22T02:20:16+09:00",
-    "feed_posts": 1,
+    "feed_posts": 2,
     "pages": 2,
     "status": "done"
    },
@@ -3188,10 +3254,22 @@
     "pages": 3,
     "status": "done"
    },
+   "sevartomka": {
+    "crawled_at": "2026-12-23T10:20:49+09:00",
+    "feed_posts": 1,
+    "pages": 2,
+    "status": "done"
+   },
    "shibaken280": {
     "crawled_at": "2026-12-20T14:13:40+09:00",
     "feed_posts": 23,
     "pages": 8,
+    "status": "done"
+   },
+   "shiho051300": {
+    "crawled_at": "2026-12-23T10:20:49+09:00",
+    "feed_posts": 1,
+    "pages": 2,
     "status": "done"
    },
    "shio__iro": {
@@ -3346,8 +3424,14 @@
    },
    "tonyfusco": {
     "crawled_at": "2026-12-20T12:21:14+09:00",
-    "feed_posts": 3,
+    "feed_posts": 4,
     "pages": 5,
+    "status": "done"
+   },
+   "ttrrkkyy502": {
+    "crawled_at": "2026-12-23T10:20:49+09:00",
+    "feed_posts": 1,
+    "pages": 2,
     "status": "done"
    },
    "tvsja00": {
@@ -3412,7 +3496,7 @@
    },
    "val_mcvey": {
     "crawled_at": "2026-12-20T12:21:14+09:00",
-    "feed_posts": 3,
+    "feed_posts": 4,
     "pages": 5,
     "status": "done"
    },
@@ -3430,7 +3514,7 @@
    },
    "veruscadebora": {
     "crawled_at": "2026-12-20T12:21:14+09:00",
-    "feed_posts": 1,
+    "feed_posts": 2,
     "pages": 5,
     "status": "done"
    },
@@ -3544,7 +3628,7 @@
    },
    "yukiko9121": {
     "crawled_at": "2026-12-20T12:21:14+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 5,
     "status": "done"
    },
@@ -3590,12 +3674,12 @@
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 6,
+  "used": 11,
   "utc_day": "2026-12-23"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 1262,
+  "foreign": 1263,
   "minor": 250,
   "phrase": 0,
   "voyeur": 55
@@ -3603,11 +3687,11 @@
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 32,
+   "last_new": 13,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2135529223125438878"
+   "since_id": "2135543716068950198"
   }
  },
  "run": {
@@ -3615,26 +3699,19 @@
   "allowance": 40,
   "closed": true,
   "forward_done": true,
-  "id": "20261223T001521Z-f28b18",
-  "new_posts": 0,
-  "pages": 4,
+  "id": "20261223T012036Z-28c4b8",
+  "new_posts": 11,
+  "pages": 3,
   "recounted": [],
-  "round": 6,
-  "search_new": 32,
+  "round": 5,
+  "search_new": 13,
   "searched": true,
-  "started_at": "2026-12-23T09:15:21+09:00",
+  "started_at": "2026-12-23T10:20:36+09:00",
   "sweep_done": true,
-  "used": 6
+  "used": 5
  },
  "stats": {
   "runs": [
-   {
-    "id": "20261221T002026Z-a7f555",
-    "new_posts": 0,
-    "search_new": 15,
-    "started_at": "2026-12-21T09:20:26+09:00",
-    "used": 3
-   },
    {
     "id": "20261221T011227Z-33cd1e",
     "new_posts": 10,
@@ -3963,6 +4040,13 @@
     "search_new": 32,
     "started_at": "2026-12-23T09:15:21+09:00",
     "used": 6
+   },
+   {
+    "id": "20261223T012036Z-28c4b8",
+    "new_posts": 11,
+    "search_new": 13,
+    "started_at": "2026-12-23T10:20:36+09:00",
+    "used": 5
    }
   ]
  },
