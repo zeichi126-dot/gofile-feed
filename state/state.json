@@ -1,6 +1,19 @@
 {
  "accounts": {
-  "active": null,
+  "active": {
+   "handles": [
+    "Joanamonteleone",
+    "ashlea_123_5011",
+    "hicmk5",
+    "hinataetme",
+    "reitlmr",
+    "ryotandc"
+   ],
+   "next_token": "b26v89c19zqg8o3juzoxvenv4f60ft54pdye5mv8fbj3x",
+   "pages": 1,
+   "query": "(from:Joanamonteleone OR from:ashlea_123_5011 OR from:hicmk5 OR from:hinataetme OR from:reitlmr OR from:ryotandc) (url:gofile.io OR \"gofile.io/d\") -is:retweet",
+   "start_time": "2006-03-21T00:00:00Z"
+  },
   "handles": {
    "00000000abct": {
     "crawled_at": "2026-12-20T01:20:23+09:00",
@@ -280,7 +293,7 @@
    },
    "Bentiline": {
     "crawled_at": "2026-12-23T04:16:11+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 2,
     "status": "done"
    },
@@ -394,7 +407,7 @@
    },
    "DahvieVanityRP": {
     "crawled_at": "2026-12-23T12:13:46+09:00",
-    "feed_posts": 1,
+    "feed_posts": 2,
     "pages": 2,
     "status": "done"
    },
@@ -580,7 +593,7 @@
    },
    "FadillaListanty": {
     "crawled_at": "2026-12-23T10:20:49+09:00",
-    "feed_posts": 1,
+    "feed_posts": 2,
     "pages": 2,
     "status": "done"
    },
@@ -700,7 +713,7 @@
    },
    "GuillotinaV": {
     "crawled_at": "2026-12-23T12:13:46+09:00",
-    "feed_posts": 1,
+    "feed_posts": 2,
     "pages": 2,
     "status": "done"
    },
@@ -790,7 +803,7 @@
    },
    "JHKing62": {
     "crawled_at": "2026-12-20T04:21:42+09:00",
-    "feed_posts": 1,
+    "feed_posts": 2,
     "pages": 7,
     "status": "done"
    },
@@ -830,6 +843,11 @@
     "pages": 7,
     "status": "done"
    },
+   "Joanamonteleone": {
+    "feed_posts": 3,
+    "pages": 0,
+    "status": "active"
+   },
    "JodiP38201": {
     "crawled_at": "2026-12-20T04:21:42+09:00",
     "feed_posts": 1,
@@ -868,7 +886,7 @@
    },
    "JorgitoSky": {
     "crawled_at": "2026-12-20T04:21:42+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 7,
     "status": "done"
    },
@@ -970,7 +988,7 @@
    },
    "KristieLav39832": {
     "crawled_at": "2026-12-20T01:20:23+09:00",
-    "feed_posts": 14,
+    "feed_posts": 15,
     "pages": 31,
     "status": "done"
    },
@@ -1252,7 +1270,7 @@
    },
    "PorterTami25695": {
     "crawled_at": "2026-12-20T02:14:43+09:00",
-    "feed_posts": 9,
+    "feed_posts": 10,
     "pages": 16,
     "status": "done"
    },
@@ -1504,7 +1522,7 @@
    },
    "ZLGAhtesGd12605": {
     "crawled_at": "2026-12-21T17:12:29+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 2,
     "status": "done"
    },
@@ -1706,6 +1724,11 @@
     "pages": 31,
     "status": "done"
    },
+   "ashlea_123_5011": {
+    "feed_posts": 1,
+    "pages": 0,
+    "status": "active"
+   },
    "auciminaa": {
     "crawled_at": "2026-12-20T03:13:30+09:00",
     "feed_posts": 2,
@@ -1720,7 +1743,7 @@
    },
    "b27udc": {
     "crawled_at": "2026-12-23T18:17:09+09:00",
-    "feed_posts": 1,
+    "feed_posts": 2,
     "pages": 3,
     "status": "done"
    },
@@ -2176,7 +2199,7 @@
    },
    "exts81": {
     "crawled_at": "2026-12-20T20:21:27+09:00",
-    "feed_posts": 5,
+    "feed_posts": 6,
     "pages": 3,
     "status": "done"
    },
@@ -2486,6 +2509,16 @@
     "pages": 16,
     "status": "done"
    },
+   "hicmk5": {
+    "feed_posts": 1,
+    "pages": 0,
+    "status": "active"
+   },
+   "hinataetme": {
+    "feed_posts": 1,
+    "pages": 0,
+    "status": "active"
+   },
    "hiremonna__329": {
     "crawled_at": "2026-12-20T02:14:43+09:00",
     "feed_posts": 4,
@@ -2740,7 +2773,7 @@
    },
    "jtotheramos221": {
     "crawled_at": "2026-12-20T12:20:38+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 6,
     "status": "done"
    },
@@ -2812,7 +2845,7 @@
    },
    "kerrynroche": {
     "crawled_at": "2026-12-20T12:20:38+09:00",
-    "feed_posts": 1,
+    "feed_posts": 2,
     "pages": 6,
     "status": "done"
    },
@@ -2992,7 +3025,7 @@
    },
    "ludmila_dulce": {
     "crawled_at": "2026-12-20T23:21:49+09:00",
-    "feed_posts": 3,
+    "feed_posts": 4,
     "pages": 2,
     "status": "done"
    },
@@ -3142,7 +3175,7 @@
    },
    "mgap6gw": {
     "crawled_at": "2026-12-23T20:20:42+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 2,
     "status": "done"
    },
@@ -3596,6 +3629,11 @@
     "pages": 5,
     "status": "done"
    },
+   "reitlmr": {
+    "feed_posts": 1,
+    "pages": 0,
+    "status": "active"
+   },
    "renatadudziak": {
     "crawled_at": "2026-12-20T12:21:14+09:00",
     "feed_posts": 3,
@@ -3680,6 +3718,11 @@
     "pages": 31,
     "status": "done"
    },
+   "ryotandc": {
+    "feed_posts": 1,
+    "pages": 0,
+    "status": "active"
+   },
    "ryousuke_harada": {
     "crawled_at": "2026-12-21T17:12:29+09:00",
     "feed_posts": 3,
@@ -3724,7 +3767,7 @@
    },
    "sara51669548": {
     "crawled_at": "2026-12-23T09:15:36+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 2,
     "status": "done"
    },
@@ -3874,7 +3917,7 @@
    },
    "stamatia7": {
     "crawled_at": "2026-12-23T12:13:46+09:00",
-    "feed_posts": 1,
+    "feed_posts": 2,
     "pages": 2,
     "status": "done"
    },
@@ -3898,7 +3941,7 @@
    },
    "sukebe_ibaraki": {
     "crawled_at": "2026-12-20T01:20:23+09:00",
-    "feed_posts": 57,
+    "feed_posts": 58,
     "pages": 31,
     "status": "done"
    },
@@ -4280,12 +4323,12 @@
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 92,
+  "used": 97,
   "utc_day": "2026-12-23"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 1379,
+  "foreign": 1385,
   "minor": 255,
   "phrase": 0,
   "voyeur": 63
@@ -4293,28 +4336,28 @@
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 39,
+   "last_new": 41,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2135725423464174013"
+   "since_id": "2135742472609272242"
   }
  },
  "run": {
-  "account_calls": 2,
+  "account_calls": 1,
   "allowance": 40,
-  "closed": true,
+  "closed": false,
   "forward_done": true,
-  "id": "20261223T131416Z-35e411",
-  "new_posts": 9,
-  "pages": 5,
+  "id": "20261223T142240Z-617e0a",
+  "new_posts": 11,
+  "pages": 4,
   "recounted": [],
-  "round": 7,
-  "search_new": 39,
+  "round": 5,
+  "search_new": 41,
   "searched": true,
-  "started_at": "2026-12-23T22:14:16+09:00",
+  "started_at": "2026-12-23T23:22:40+09:00",
   "sweep_done": true,
-  "used": 7
+  "used": 5
  },
  "stats": {
   "runs": [

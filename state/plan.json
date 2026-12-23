@@ -1,5 +1,21 @@
 {
- "run_id": "20261223T131416Z-35e411",
- "round": 8,
- "calls": {}
+ "run_id": "20261223T142240Z-617e0a",
+ "round": 6,
+ "calls": {
+  "C1": {
+   "kind": "account",
+   "tool": "search_posts_all",
+   "handles": [
+    "Joanamonteleone",
+    "ashlea_123_5011",
+    "hicmk5",
+    "hinataetme",
+    "reitlmr",
+    "ryotandc"
+   ],
+   "query": "(from:Joanamonteleone OR from:ashlea_123_5011 OR from:hicmk5 OR from:hinataetme OR from:reitlmr OR from:ryotandc) (url:gofile.io OR \"gofile.io/d\") -is:retweet",
+   "page": "next",
+   "call_id": "C1"
+  }
+ }
 }
