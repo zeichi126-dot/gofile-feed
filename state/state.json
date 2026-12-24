@@ -1862,6 +1862,12 @@
     "pages": 16,
     "status": "done"
    },
+   "capitano_maro": {
+    "crawled_at": "2026-12-24T12:19:36+09:00",
+    "feed_posts": 2,
+    "pages": 2,
+    "status": "done"
+   },
    "caprice_chatte": {
     "crawled_at": "2026-12-20T08:18:57+09:00",
     "feed_posts": 1,
@@ -2674,7 +2680,7 @@
    },
    "jantjebos073": {
     "crawled_at": "2026-12-23T08:17:45+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 2,
     "status": "done"
    },
@@ -4389,24 +4395,24 @@
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 16,
+  "used": 22,
   "utc_day": "2026-12-24"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 1429,
+  "foreign": 1430,
   "minor": 258,
   "phrase": 0,
-  "voyeur": 66
+  "voyeur": 68
  },
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 30,
+   "last_new": 28,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2135923657990173138"
+   "since_id": "2135938262619328671"
   }
  },
  "run": {
@@ -4414,26 +4420,19 @@
   "allowance": 40,
   "closed": true,
   "forward_done": true,
-  "id": "20261224T022120Z-9da9d5",
-  "new_posts": 15,
+  "id": "20261224T031922Z-101b2b",
+  "new_posts": 0,
   "pages": 4,
   "recounted": [],
   "round": 6,
-  "search_new": 30,
+  "search_new": 28,
   "searched": true,
-  "started_at": "2026-12-24T11:21:20+09:00",
+  "started_at": "2026-12-24T12:19:22+09:00",
   "sweep_done": true,
   "used": 6
  },
  "stats": {
   "runs": [
-   {
-    "id": "20261222T021248Z-99c7f9",
-    "new_posts": 0,
-    "search_new": 10,
-    "started_at": "2026-12-22T11:12:48+09:00",
-    "used": 3
-   },
    {
     "id": "20261222T031734Z-231076",
     "new_posts": 8,
@@ -4761,6 +4760,13 @@
     "new_posts": 15,
     "search_new": 30,
     "started_at": "2026-12-24T11:21:20+09:00",
+    "used": 6
+   },
+   {
+    "id": "20261224T031922Z-101b2b",
+    "new_posts": 0,
+    "search_new": 28,
+    "started_at": "2026-12-24T12:19:22+09:00",
     "used": 6
    }
   ]
