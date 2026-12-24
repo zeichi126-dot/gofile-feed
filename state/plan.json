@@ -1,5 +1,18 @@
 {
- "run_id": "20261224T142032Z-993bda",
- "round": 7,
- "calls": {}
+ "run_id": "20261224T151739Z-95af45",
+ "round": 5,
+ "calls": {
+  "C1": {
+   "kind": "account",
+   "tool": "search_posts_all",
+   "handles": [
+    "4545_tonight",
+    "Banbu0630",
+    "boozv8"
+   ],
+   "query": "(from:4545_tonight OR from:Banbu0630 OR from:boozv8) (url:gofile.io OR \"gofile.io/d\") -is:retweet",
+   "page": "first",
+   "call_id": "C1"
+  }
+ }
 }
