@@ -1168,7 +1168,7 @@
    },
    "Mehmet28841191": {
     "crawled_at": "2026-12-23T10:20:49+09:00",
-    "feed_posts": 3,
+    "feed_posts": 4,
     "pages": 2,
     "status": "done"
    },
@@ -2848,7 +2848,7 @@
    },
    "jennykirkevold": {
     "crawled_at": "2026-12-20T12:20:38+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 6,
     "status": "done"
    },
@@ -3220,7 +3220,7 @@
    },
    "lospertegaces": {
     "crawled_at": "2026-12-20T12:20:57+09:00",
-    "feed_posts": 3,
+    "feed_posts": 4,
     "pages": 5,
     "status": "done"
    },
@@ -4204,7 +4204,7 @@
    },
    "sukebe_ibaraki": {
     "crawled_at": "2026-12-20T01:20:23+09:00",
-    "feed_posts": 64,
+    "feed_posts": 65,
     "pages": 31,
     "status": "done"
    },
@@ -4312,7 +4312,7 @@
    },
    "ttrrkkyy502": {
     "crawled_at": "2026-12-23T10:20:49+09:00",
-    "feed_posts": 3,
+    "feed_posts": 4,
     "pages": 2,
     "status": "done"
    },
@@ -4579,6 +4579,12 @@
     "feed_posts": 1,
     "pages": 2,
     "status": "done"
+   },
+   "zn7ApdXoUVk4F4b": {
+    "crawled_at": "2026-12-24T23:20:48+09:00",
+    "feed_posts": 1,
+    "pages": 2,
+    "status": "done"
    }
   }
  },
@@ -4599,24 +4605,24 @@
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 77,
+  "used": 83,
   "utc_day": "2026-12-24"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 1479,
+  "foreign": 1487,
   "minor": 263,
   "phrase": 0,
-  "voyeur": 72
+  "voyeur": 74
  },
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 29,
+   "last_new": 34,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2136087244247277938"
+   "since_id": "2136103816152088674"
   }
  },
  "run": {
@@ -4624,26 +4630,19 @@
   "allowance": 40,
   "closed": true,
   "forward_done": true,
-  "id": "20261224T131649Z-52d8f9",
-  "new_posts": 19,
+  "id": "20261224T142032Z-993bda",
+  "new_posts": 5,
   "pages": 4,
   "recounted": [],
   "round": 6,
-  "search_new": 29,
+  "search_new": 34,
   "searched": true,
-  "started_at": "2026-12-24T22:16:49+09:00",
+  "started_at": "2026-12-24T23:20:32+09:00",
   "sweep_done": true,
   "used": 6
  },
  "stats": {
   "runs": [
-   {
-    "id": "20261222T131239Z-18d3f5",
-    "new_posts": 20,
-    "search_new": 25,
-    "started_at": "2026-12-22T22:12:39+09:00",
-    "used": 6
-   },
    {
     "id": "20261222T142158Z-36b7bb",
     "new_posts": 1,
@@ -4971,6 +4970,13 @@
     "new_posts": 19,
     "search_new": 29,
     "started_at": "2026-12-24T22:16:49+09:00",
+    "used": 6
+   },
+   {
+    "id": "20261224T142032Z-993bda",
+    "new_posts": 5,
+    "search_new": 34,
+    "started_at": "2026-12-24T23:20:32+09:00",
     "used": 6
    }
   ]
