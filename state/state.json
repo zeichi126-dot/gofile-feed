@@ -290,6 +290,12 @@
     "pages": 2,
     "status": "done"
    },
+   "AnnaUemura7u": {
+    "crawled_at": "2026-12-25T05:13:29+09:00",
+    "feed_posts": 1,
+    "pages": 2,
+    "status": "done"
+   },
    "AshleyMoya22696": {
     "crawled_at": "2026-12-20T04:21:42+09:00",
     "feed_posts": 3,
@@ -562,7 +568,7 @@
    },
    "DolumiTracy": {
     "crawled_at": "2026-12-20T21:13:42+09:00",
-    "feed_posts": 4,
+    "feed_posts": 5,
     "pages": 4,
     "status": "done"
    },
@@ -610,7 +616,7 @@
    },
    "ElliottSevers": {
     "crawled_at": "2026-12-23T12:13:46+09:00",
-    "feed_posts": 1,
+    "feed_posts": 2,
     "pages": 2,
     "status": "done"
    },
@@ -4689,12 +4695,12 @@
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 110,
+  "used": 115,
   "utc_day": "2026-12-24"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 1531,
+  "foreign": 1535,
   "minor": 272,
   "phrase": 0,
   "voyeur": 75
@@ -4702,11 +4708,11 @@
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 17,
+   "last_new": 12,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2136179099471319196"
+   "since_id": "2136193192135372848"
   }
  },
  "run": {
@@ -4714,26 +4720,19 @@
   "allowance": 40,
   "closed": true,
   "forward_done": true,
-  "id": "20261224T191828Z-961e04",
+  "id": "20261224T201314Z-ae9ed3",
   "new_posts": 0,
   "pages": 3,
   "recounted": [],
   "round": 5,
-  "search_new": 17,
+  "search_new": 12,
   "searched": true,
-  "started_at": "2026-12-25T04:18:28+09:00",
+  "started_at": "2026-12-25T05:13:14+09:00",
   "sweep_done": true,
   "used": 5
  },
  "stats": {
   "runs": [
-   {
-    "id": "20261222T181906Z-84b169",
-    "new_posts": 2,
-    "search_new": 14,
-    "started_at": "2026-12-23T03:19:06+09:00",
-    "used": 5
-   },
    {
     "id": "20261222T191555Z-de4b74",
     "new_posts": 3,
@@ -5061,6 +5060,13 @@
     "new_posts": 0,
     "search_new": 17,
     "started_at": "2026-12-25T04:18:28+09:00",
+    "used": 5
+   },
+   {
+    "id": "20261224T201314Z-ae9ed3",
+    "new_posts": 0,
+    "search_new": 12,
+    "started_at": "2026-12-25T05:13:14+09:00",
     "used": 5
    }
   ]
