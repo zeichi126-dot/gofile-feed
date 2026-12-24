@@ -292,7 +292,7 @@
    },
    "BBT__": {
     "crawled_at": "2026-12-22T01:18:44+09:00",
-    "feed_posts": 4,
+    "feed_posts": 5,
     "pages": 2,
     "status": "done"
    },
@@ -466,7 +466,7 @@
    },
    "DedeMerleysha": {
     "crawled_at": "2026-12-20T12:20:57+09:00",
-    "feed_posts": 3,
+    "feed_posts": 4,
     "pages": 5,
     "status": "done"
    },
@@ -526,7 +526,7 @@
    },
    "DoanAlper": {
     "crawled_at": "2026-12-20T12:20:57+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 5,
     "status": "done"
    },
@@ -1004,6 +1004,12 @@
     "pages": 32,
     "status": "done"
    },
+   "KiyonoOdaoi": {
+    "crawled_at": "2026-12-24T18:20:31+09:00",
+    "feed_posts": 1,
+    "pages": 2,
+    "status": "done"
+   },
    "Kppappk": {
     "crawled_at": "2026-12-21T07:21:20+09:00",
     "feed_posts": 4,
@@ -1318,7 +1324,7 @@
    },
    "Raggioli_Racing": {
     "crawled_at": "2026-12-20T07:18:36+09:00",
-    "feed_posts": 1,
+    "feed_posts": 2,
     "pages": 32,
     "status": "done"
    },
@@ -1780,7 +1786,7 @@
    },
    "b27udc": {
     "crawled_at": "2026-12-23T18:17:09+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 3,
     "status": "done"
    },
@@ -2356,7 +2362,7 @@
    },
    "flukloveyou007": {
     "crawled_at": "2026-12-23T15:17:07+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 2,
     "status": "done"
    },
@@ -2920,7 +2926,7 @@
    },
    "kamedashiroto": {
     "crawled_at": "2026-12-20T03:13:30+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 12,
     "status": "done"
    },
@@ -3178,6 +3184,12 @@
    },
    "luvevie0p5kh": {
     "crawled_at": "2026-12-24T16:16:43+09:00",
+    "feed_posts": 1,
+    "pages": 2,
+    "status": "done"
+   },
+   "lyraaurorashine": {
+    "crawled_at": "2026-12-24T18:20:31+09:00",
     "feed_posts": 1,
     "pages": 2,
     "status": "done"
@@ -3466,7 +3478,7 @@
    },
    "nayvnbe": {
     "crawled_at": "2026-12-22T02:20:16+09:00",
-    "feed_posts": 1,
+    "feed_posts": 2,
     "pages": 2,
     "status": "done"
    },
@@ -3802,7 +3814,7 @@
    },
    "renatadudziak": {
     "crawled_at": "2026-12-20T12:21:14+09:00",
-    "feed_posts": 3,
+    "feed_posts": 4,
     "pages": 5,
     "status": "done"
    },
@@ -4198,7 +4210,7 @@
    },
    "thp09_antiRWT": {
     "crawled_at": "2026-12-23T14:15:41+09:00",
-    "feed_posts": 1,
+    "feed_posts": 2,
     "pages": 2,
     "status": "done"
    },
@@ -4515,12 +4527,12 @@
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 49,
+  "used": 55,
   "utc_day": "2026-12-24"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 1452,
+  "foreign": 1456,
   "minor": 259,
   "phrase": 0,
   "voyeur": 72
@@ -4528,11 +4540,11 @@
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 46,
+   "last_new": 29,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2136013514489680075"
+   "since_id": "2136028356172710324"
   }
  },
  "run": {
@@ -4540,26 +4552,19 @@
   "allowance": 40,
   "closed": true,
   "forward_done": true,
-  "id": "20261224T081936Z-8c3123",
-  "new_posts": 20,
-  "pages": 5,
+  "id": "20261224T092013Z-03e7ef",
+  "new_posts": 0,
+  "pages": 4,
   "recounted": [],
-  "round": 7,
-  "search_new": 46,
+  "round": 6,
+  "search_new": 29,
   "searched": true,
-  "started_at": "2026-12-24T17:19:36+09:00",
+  "started_at": "2026-12-24T18:20:13+09:00",
   "sweep_done": true,
-  "used": 7
+  "used": 6
  },
  "stats": {
   "runs": [
-   {
-    "id": "20261222T082014Z-15555f",
-    "new_posts": 7,
-    "search_new": 16,
-    "started_at": "2026-12-22T17:20:14+09:00",
-    "used": 5
-   },
    {
     "id": "20261222T091358Z-88cf9d",
     "new_posts": 14,
@@ -4888,6 +4893,13 @@
     "search_new": 46,
     "started_at": "2026-12-24T17:19:36+09:00",
     "used": 7
+   },
+   {
+    "id": "20261224T092013Z-03e7ef",
+    "new_posts": 0,
+    "search_new": 29,
+    "started_at": "2026-12-24T18:20:13+09:00",
+    "used": 6
    }
   ]
  },
