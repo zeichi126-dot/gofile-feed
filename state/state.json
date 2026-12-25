@@ -800,6 +800,12 @@
     "pages": 4,
     "status": "done"
    },
+   "GinaJ43": {
+    "crawled_at": "2026-12-26T05:17:56+09:00",
+    "feed_posts": 5,
+    "pages": 2,
+    "status": "done"
+   },
    "Gogate87": {
     "crawled_at": "2026-12-20T04:21:42+09:00",
     "feed_posts": 2,
@@ -1978,7 +1984,7 @@
    },
    "binetsu_32": {
     "crawled_at": "2026-12-24T20:18:30+09:00",
-    "feed_posts": 5,
+    "feed_posts": 6,
     "pages": 2,
     "status": "done"
    },
@@ -4894,12 +4900,12 @@
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 100,
+  "used": 105,
   "utc_day": "2026-12-25"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 1668,
+  "foreign": 1676,
   "minor": 277,
   "phrase": 0,
   "voyeur": 76
@@ -4907,11 +4913,11 @@
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 32,
+   "last_new": 15,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2136540731993141736"
+   "since_id": "2136556611745566744"
   }
  },
  "run": {
@@ -4919,26 +4925,19 @@
   "allowance": 40,
   "closed": true,
   "forward_done": true,
-  "id": "20261225T192148Z-5b2aeb",
-  "new_posts": 14,
-  "pages": 4,
+  "id": "20261225T201739Z-db4518",
+  "new_posts": 2,
+  "pages": 3,
   "recounted": [],
-  "round": 6,
-  "search_new": 32,
+  "round": 5,
+  "search_new": 15,
   "searched": true,
-  "started_at": "2026-12-26T04:21:48+09:00",
+  "started_at": "2026-12-26T05:17:39+09:00",
   "sweep_done": true,
-  "used": 6
+  "used": 5
  },
  "stats": {
   "runs": [
-   {
-    "id": "20261223T182022Z-c95707",
-    "new_posts": 0,
-    "search_new": 21,
-    "started_at": "2026-12-24T03:20:22+09:00",
-    "used": 3
-   },
    {
     "id": "20261223T191324Z-a2cbff",
     "new_posts": 0,
@@ -5267,6 +5266,13 @@
     "search_new": 32,
     "started_at": "2026-12-26T04:21:48+09:00",
     "used": 6
+   },
+   {
+    "id": "20261225T201739Z-db4518",
+    "new_posts": 2,
+    "search_new": 15,
+    "started_at": "2026-12-26T05:17:39+09:00",
+    "used": 5
    }
   ]
  },
