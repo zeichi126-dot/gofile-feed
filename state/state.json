@@ -1966,7 +1966,7 @@
    },
    "brown_chri33755": {
     "crawled_at": "2026-12-20T02:14:43+09:00",
-    "feed_posts": 7,
+    "feed_posts": 8,
     "pages": 16,
     "status": "done"
    },
@@ -4106,6 +4106,12 @@
     "pages": 2,
     "status": "done"
    },
+   "sa__kuchan": {
+    "crawled_at": "2026-12-25T13:20:14+09:00",
+    "feed_posts": 1,
+    "pages": 2,
+    "status": "done"
+   },
    "sabarinb5": {
     "crawled_at": "2026-12-20T03:13:30+09:00",
     "feed_posts": 2,
@@ -4750,24 +4756,24 @@
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 17,
+  "used": 23,
   "utc_day": "2026-12-25"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 1580,
-  "minor": 272,
+  "foreign": 1583,
+  "minor": 273,
   "phrase": 0,
   "voyeur": 76
  },
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 29,
+   "last_new": 27,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2136301175070916890"
+   "since_id": "2136315531926118659"
   }
  },
  "run": {
@@ -4775,26 +4781,19 @@
   "allowance": 40,
   "closed": true,
   "forward_done": true,
-  "id": "20261225T032128Z-3f88e0",
-  "new_posts": 15,
-  "pages": 3,
+  "id": "20261225T041958Z-4df75c",
+  "new_posts": 2,
+  "pages": 4,
   "recounted": [],
-  "round": 5,
-  "search_new": 29,
+  "round": 6,
+  "search_new": 27,
   "searched": true,
-  "started_at": "2026-12-25T12:21:28+09:00",
+  "started_at": "2026-12-25T13:19:58+09:00",
   "sweep_done": true,
-  "used": 5
+  "used": 6
  },
  "stats": {
   "runs": [
-   {
-    "id": "20261223T021735Z-0befdb",
-    "new_posts": 3,
-    "search_new": 41,
-    "started_at": "2026-12-23T11:17:35+09:00",
-    "used": 6
-   },
    {
     "id": "20261223T031332Z-502e69",
     "new_posts": 22,
@@ -5123,6 +5122,13 @@
     "search_new": 29,
     "started_at": "2026-12-25T12:21:28+09:00",
     "used": 5
+   },
+   {
+    "id": "20261225T041958Z-4df75c",
+    "new_posts": 2,
+    "search_new": 27,
+    "started_at": "2026-12-25T13:19:58+09:00",
+    "used": 6
    }
   ]
  },
