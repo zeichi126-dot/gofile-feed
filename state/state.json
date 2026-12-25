@@ -868,7 +868,7 @@
    },
    "IQusdn": {
     "crawled_at": "2026-12-23T17:12:40+09:00",
-    "feed_posts": 30,
+    "feed_posts": 32,
     "pages": 3,
     "status": "done"
    },
@@ -1756,7 +1756,7 @@
    },
    "ako_si_alain": {
     "crawled_at": "2026-12-22T02:20:16+09:00",
-    "feed_posts": 7,
+    "feed_posts": 8,
     "pages": 2,
     "status": "done"
    },
@@ -2116,7 +2116,7 @@
    },
    "celinegrundy": {
     "crawled_at": "2026-12-20T01:20:23+09:00",
-    "feed_posts": 11,
+    "feed_posts": 12,
     "pages": 31,
     "status": "done"
    },
@@ -4900,12 +4900,12 @@
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 105,
+  "used": 108,
   "utc_day": "2026-12-25"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 1676,
+  "foreign": 1679,
   "minor": 277,
   "phrase": 0,
   "voyeur": 76
@@ -4913,38 +4913,31 @@
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 15,
+   "last_new": 13,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2136556611745566744"
+   "since_id": "2136570647291797879"
   }
  },
  "run": {
-  "account_calls": 2,
+  "account_calls": 0,
   "allowance": 40,
   "closed": true,
   "forward_done": true,
-  "id": "20261225T201739Z-db4518",
-  "new_posts": 2,
+  "id": "20261225T211835Z-1992eb",
+  "new_posts": 9,
   "pages": 3,
   "recounted": [],
-  "round": 5,
-  "search_new": 15,
+  "round": 3,
+  "search_new": 13,
   "searched": true,
-  "started_at": "2026-12-26T05:17:39+09:00",
+  "started_at": "2026-12-26T06:18:35+09:00",
   "sweep_done": true,
-  "used": 5
+  "used": 3
  },
  "stats": {
   "runs": [
-   {
-    "id": "20261223T191324Z-a2cbff",
-    "new_posts": 0,
-    "search_new": 9,
-    "started_at": "2026-12-24T04:13:24+09:00",
-    "used": 3
-   },
    {
     "id": "20261223T201737Z-4eb5ea",
     "new_posts": 5,
@@ -5273,6 +5266,13 @@
     "search_new": 15,
     "started_at": "2026-12-26T05:17:39+09:00",
     "used": 5
+   },
+   {
+    "id": "20261225T211835Z-1992eb",
+    "new_posts": 9,
+    "search_new": 13,
+    "started_at": "2026-12-26T06:18:35+09:00",
+    "used": 3
    }
   ]
  },
