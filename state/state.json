@@ -526,7 +526,7 @@
    },
    "DedeMerleysha": {
     "crawled_at": "2026-12-20T12:20:57+09:00",
-    "feed_posts": 5,
+    "feed_posts": 6,
     "pages": 5,
     "status": "done"
    },
@@ -638,6 +638,12 @@
     "pages": 2,
     "status": "done"
    },
+   "Elizand55984617": {
+    "crawled_at": "2026-12-26T07:20:01+09:00",
+    "feed_posts": 1,
+    "pages": 2,
+    "status": "done"
+   },
    "ElliottSevers": {
     "crawled_at": "2026-12-23T12:13:46+09:00",
     "feed_posts": 3,
@@ -658,7 +664,7 @@
    },
    "EveBass": {
     "crawled_at": "2026-12-20T15:17:29+09:00",
-    "feed_posts": 3,
+    "feed_posts": 4,
     "pages": 2,
     "status": "done"
    },
@@ -2128,7 +2134,7 @@
    },
    "cg2trx": {
     "crawled_at": "2026-12-20T02:14:43+09:00",
-    "feed_posts": 9,
+    "feed_posts": 10,
     "pages": 16,
     "status": "done"
    },
@@ -3424,7 +3430,7 @@
    },
    "lipigasexpress": {
     "crawled_at": "2026-12-20T12:20:57+09:00",
-    "feed_posts": 4,
+    "feed_posts": 5,
     "pages": 5,
     "status": "done"
    },
@@ -3634,7 +3640,7 @@
    },
    "miminga_offi": {
     "crawled_at": "2026-12-23T08:17:45+09:00",
-    "feed_posts": 3,
+    "feed_posts": 4,
     "pages": 2,
     "status": "done"
    },
@@ -3766,7 +3772,7 @@
    },
    "nekoneko295311": {
     "crawled_at": "2026-12-20T01:20:23+09:00",
-    "feed_posts": 52,
+    "feed_posts": 53,
     "pages": 31,
     "status": "done"
    },
@@ -4900,12 +4906,12 @@
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 108,
+  "used": 113,
   "utc_day": "2026-12-25"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 1679,
+  "foreign": 1694,
   "minor": 277,
   "phrase": 0,
   "voyeur": 76
@@ -4913,38 +4919,31 @@
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 13,
+   "last_new": 27,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2136570647291797879"
+   "since_id": "2136587638589231453"
   }
  },
  "run": {
-  "account_calls": 0,
+  "account_calls": 2,
   "allowance": 40,
   "closed": true,
   "forward_done": true,
-  "id": "20261225T211835Z-1992eb",
-  "new_posts": 9,
+  "id": "20261225T221946Z-db4a32",
+  "new_posts": 8,
   "pages": 3,
   "recounted": [],
-  "round": 3,
-  "search_new": 13,
+  "round": 5,
+  "search_new": 27,
   "searched": true,
-  "started_at": "2026-12-26T06:18:35+09:00",
+  "started_at": "2026-12-26T07:19:46+09:00",
   "sweep_done": true,
-  "used": 3
+  "used": 5
  },
  "stats": {
   "runs": [
-   {
-    "id": "20261223T201737Z-4eb5ea",
-    "new_posts": 5,
-    "search_new": 13,
-    "started_at": "2026-12-24T05:17:37+09:00",
-    "used": 2
-   },
    {
     "id": "20261223T212013Z-cda869",
     "new_posts": 0,
@@ -5273,6 +5272,13 @@
     "search_new": 13,
     "started_at": "2026-12-26T06:18:35+09:00",
     "used": 3
+   },
+   {
+    "id": "20261225T221946Z-db4a32",
+    "new_posts": 8,
+    "search_new": 27,
+    "started_at": "2026-12-26T07:19:46+09:00",
+    "used": 5
    }
   ]
  },
