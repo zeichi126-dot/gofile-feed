@@ -1738,7 +1738,7 @@
    },
    "alves_contato": {
     "crawled_at": "2026-12-23T17:12:40+09:00",
-    "feed_posts": 3,
+    "feed_posts": 4,
     "pages": 3,
     "status": "done"
    },
@@ -4396,7 +4396,7 @@
    },
    "the_amotinao": {
     "crawled_at": "2026-12-23T09:15:36+09:00",
-    "feed_posts": 4,
+    "feed_posts": 5,
     "pages": 2,
     "status": "done"
    },
@@ -4756,12 +4756,12 @@
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 35,
+  "used": 41,
   "utc_day": "2026-12-25"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 1599,
+  "foreign": 1600,
   "minor": 274,
   "phrase": 0,
   "voyeur": 76
@@ -4769,11 +4769,11 @@
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 57,
+   "last_new": 46,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2136361114900586894"
+   "since_id": "2136374134481293699"
   }
  },
  "run": {
@@ -4781,26 +4781,19 @@
   "allowance": 40,
   "closed": true,
   "forward_done": true,
-  "id": "20261225T071931Z-5b1e99",
-  "new_posts": 21,
-  "pages": 5,
+  "id": "20261225T081504Z-b4cb64",
+  "new_posts": 0,
+  "pages": 6,
   "recounted": [],
-  "round": 5,
-  "search_new": 57,
+  "round": 6,
+  "search_new": 46,
   "searched": true,
-  "started_at": "2026-12-25T16:19:31+09:00",
+  "started_at": "2026-12-25T17:15:04+09:00",
   "sweep_done": true,
-  "used": 5
+  "used": 6
  },
  "stats": {
   "runs": [
-   {
-    "id": "20261223T061650Z-8bc00a",
-    "new_posts": 16,
-    "search_new": 24,
-    "started_at": "2026-12-23T15:16:50+09:00",
-    "used": 6
-   },
    {
     "id": "20261223T071540Z-34d647",
     "new_posts": 0,
@@ -5129,6 +5122,13 @@
     "search_new": 57,
     "started_at": "2026-12-25T16:19:31+09:00",
     "used": 5
+   },
+   {
+    "id": "20261225T081504Z-b4cb64",
+    "new_posts": 0,
+    "search_new": 46,
+    "started_at": "2026-12-25T17:15:04+09:00",
+    "used": 6
    }
   ]
  },
