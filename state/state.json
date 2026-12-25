@@ -592,7 +592,7 @@
    },
    "ELHAHEMI": {
     "crawled_at": "2026-12-20T04:21:42+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 7,
     "status": "done"
    },
@@ -1216,7 +1216,7 @@
    },
    "MichelleSa18466": {
     "crawled_at": "2026-12-20T02:14:43+09:00",
-    "feed_posts": 6,
+    "feed_posts": 7,
     "pages": 16,
     "status": "done"
    },
@@ -4702,17 +4702,18 @@
    "2026-12-20": 130,
    "2026-12-21": 102,
    "2026-12-22": 105,
-   "2026-12-23": 131
+   "2026-12-23": 131,
+   "2026-12-24": 126
   },
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 126,
-  "utc_day": "2026-12-24"
+  "used": 4,
+  "utc_day": "2026-12-25"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 1551,
+  "foreign": 1565,
   "minor": 272,
   "phrase": 0,
   "voyeur": 76
@@ -4720,11 +4721,11 @@
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 24,
+   "last_new": 36,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2136238749529112972"
+   "since_id": "2136254346442731906"
   }
  },
  "run": {
@@ -4732,26 +4733,19 @@
   "allowance": 40,
   "closed": true,
   "forward_done": true,
-  "id": "20261224T231344Z-16ad89",
+  "id": "20261225T001729Z-97fbda",
   "new_posts": 0,
-  "pages": 3,
+  "pages": 4,
   "recounted": [],
-  "round": 3,
-  "search_new": 24,
+  "round": 4,
+  "search_new": 36,
   "searched": true,
-  "started_at": "2026-12-25T08:13:44+09:00",
+  "started_at": "2026-12-25T09:17:29+09:00",
   "sweep_done": true,
-  "used": 3
+  "used": 4
  },
  "stats": {
   "runs": [
-   {
-    "id": "20261222T221231Z-a7ba12",
-    "new_posts": 0,
-    "search_new": 17,
-    "started_at": "2026-12-23T07:12:31+09:00",
-    "used": 3
-   },
    {
     "id": "20261222T231733Z-dabda5",
     "new_posts": 15,
@@ -5080,6 +5074,13 @@
     "search_new": 24,
     "started_at": "2026-12-25T08:13:44+09:00",
     "used": 3
+   },
+   {
+    "id": "20261225T001729Z-97fbda",
+    "new_posts": 0,
+    "search_new": 36,
+    "started_at": "2026-12-25T09:17:29+09:00",
+    "used": 4
    }
   ]
  },
