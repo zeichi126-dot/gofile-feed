@@ -202,7 +202,7 @@
    },
    "AkuidaA": {
     "crawled_at": "2026-12-23T18:17:09+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 3,
     "status": "done"
    },
@@ -686,6 +686,12 @@
     "pages": 2,
     "status": "done"
    },
+   "FarmanSheiqe5u": {
+    "crawled_at": "2026-12-25T22:21:08+09:00",
+    "feed_posts": 1,
+    "pages": 2,
+    "status": "done"
+   },
    "FergusonDr44298": {
     "crawled_at": "2026-12-20T02:14:43+09:00",
     "feed_posts": 4,
@@ -936,6 +942,12 @@
     "crawled_at": "2026-12-20T04:21:42+09:00",
     "feed_posts": 1,
     "pages": 7,
+    "status": "done"
+   },
+   "Jiuegef": {
+    "crawled_at": "2026-12-25T22:21:08+09:00",
+    "feed_posts": 1,
+    "pages": 2,
     "status": "done"
    },
    "Joanamonteleone": {
@@ -1606,7 +1618,7 @@
    },
    "Utonweee": {
     "crawled_at": "2026-12-20T08:18:57+09:00",
-    "feed_posts": 17,
+    "feed_posts": 18,
     "pages": 21,
     "status": "done"
    },
@@ -2584,7 +2596,7 @@
    },
    "gabriel15431907": {
     "crawled_at": "2026-12-20T03:13:30+09:00",
-    "feed_posts": 4,
+    "feed_posts": 5,
     "pages": 12,
     "status": "done"
    },
@@ -2668,7 +2680,7 @@
    },
    "godfile_io": {
     "crawled_at": "2026-12-22T01:18:44+09:00",
-    "feed_posts": 7,
+    "feed_posts": 8,
     "pages": 2,
     "status": "done"
    },
@@ -3034,7 +3046,7 @@
    },
    "joaquimello": {
     "crawled_at": "2026-12-20T12:20:38+09:00",
-    "feed_posts": 4,
+    "feed_posts": 5,
     "pages": 6,
     "status": "done"
    },
@@ -3190,7 +3202,7 @@
    },
    "kerrynroche": {
     "crawled_at": "2026-12-20T12:20:38+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 6,
     "status": "done"
    },
@@ -3304,7 +3316,7 @@
    },
    "l3MJ9ztWQ132698": {
     "crawled_at": "2026-12-23T12:13:46+09:00",
-    "feed_posts": 5,
+    "feed_posts": 6,
     "pages": 2,
     "status": "done"
    },
@@ -3700,7 +3712,7 @@
    },
    "nayvnbe": {
     "crawled_at": "2026-12-22T02:20:16+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 2,
     "status": "done"
    },
@@ -4402,7 +4414,7 @@
    },
    "sukebe_ibaraki": {
     "crawled_at": "2026-12-20T01:20:23+09:00",
-    "feed_posts": 70,
+    "feed_posts": 71,
     "pages": 31,
     "status": "done"
    },
@@ -4678,7 +4690,7 @@
    },
    "woa9cx": {
     "crawled_at": "2026-12-20T16:21:46+09:00",
-    "feed_posts": 3,
+    "feed_posts": 4,
     "pages": 2,
     "status": "done"
    },
@@ -4828,24 +4840,24 @@
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 65,
+  "used": 71,
   "utc_day": "2026-12-25"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 1620,
-  "minor": 276,
+  "foreign": 1625,
+  "minor": 277,
   "phrase": 0,
   "voyeur": 76
  },
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 39,
+   "last_new": 24,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2136434029335646346"
+   "since_id": "2136451117718638840"
   }
  },
  "run": {
@@ -4853,26 +4865,19 @@
   "allowance": 40,
   "closed": true,
   "forward_done": true,
-  "id": "20261225T121538Z-2046d2",
-  "new_posts": 26,
+  "id": "20261225T132052Z-2d0576",
+  "new_posts": 13,
   "pages": 4,
   "recounted": [],
   "round": 6,
-  "search_new": 39,
+  "search_new": 24,
   "searched": true,
-  "started_at": "2026-12-25T21:15:38+09:00",
+  "started_at": "2026-12-25T22:20:52+09:00",
   "sweep_done": true,
   "used": 6
  },
  "stats": {
   "runs": [
-   {
-    "id": "20261223T112024Z-e05855",
-    "new_posts": 13,
-    "search_new": 51,
-    "started_at": "2026-12-23T20:20:24+09:00",
-    "used": 7
-   },
    {
     "id": "20261223T121210Z-be2c57",
     "new_posts": 16,
@@ -5200,6 +5205,13 @@
     "new_posts": 26,
     "search_new": 39,
     "started_at": "2026-12-25T21:15:38+09:00",
+    "used": 6
+   },
+   {
+    "id": "20261225T132052Z-2d0576",
+    "new_posts": 13,
+    "search_new": 24,
+    "started_at": "2026-12-25T22:20:52+09:00",
     "used": 6
    }
   ]
