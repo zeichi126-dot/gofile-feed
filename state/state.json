@@ -4873,20 +4873,19 @@
   }
  },
  "run": {
-  "account_calls": 2,
+  "account_calls": 0,
   "allowance": 40,
-  "closed": true,
-  "forward_done": true,
-  "id": "20261225T141532Z-cc695b",
-  "new_posts": 17,
-  "pages": 3,
+  "closed": false,
+  "forward_done": false,
+  "id": "20261225T151426Z-fc746a",
+  "new_posts": 0,
+  "pages": 0,
   "recounted": [],
-  "round": 5,
-  "search_new": 23,
-  "searched": true,
-  "started_at": "2026-12-25T23:15:32+09:00",
-  "sweep_done": true,
-  "used": 5
+  "round": 0,
+  "search_new": 0,
+  "searched": false,
+  "started_at": "2026-12-26T00:14:26+09:00",
+  "used": 0
  },
  "stats": {
   "runs": [
