@@ -874,7 +874,7 @@
    },
    "IQusdn": {
     "crawled_at": "2026-12-23T17:12:40+09:00",
-    "feed_posts": 38,
+    "feed_posts": 42,
     "pages": 3,
     "status": "done"
    },
@@ -1126,7 +1126,7 @@
    },
    "KristieLav39832": {
     "crawled_at": "2026-12-20T01:20:23+09:00",
-    "feed_posts": 20,
+    "feed_posts": 21,
     "pages": 31,
     "status": "done"
    },
@@ -1534,7 +1534,7 @@
    },
    "Segs1959": {
     "crawled_at": "2026-12-20T02:14:43+09:00",
-    "feed_posts": 7,
+    "feed_posts": 8,
     "pages": 16,
     "status": "done"
    },
@@ -2938,7 +2938,7 @@
    },
    "idasskafferi": {
     "crawled_at": "2026-12-20T15:17:29+09:00",
-    "feed_posts": 1,
+    "feed_posts": 2,
     "pages": 2,
     "status": "done"
    },
@@ -3034,7 +3034,7 @@
    },
    "janasousa09": {
     "crawled_at": "2026-12-26T18:19:43+09:00",
-    "feed_posts": 3,
+    "feed_posts": 5,
     "pages": 2,
     "status": "done"
    },
@@ -3100,7 +3100,7 @@
    },
    "jennyhn75": {
     "crawled_at": "2026-12-24T22:17:04+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 2,
     "status": "done"
    },
@@ -3184,7 +3184,7 @@
    },
    "jotaefemar": {
     "crawled_at": "2026-12-20T12:20:38+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 6,
     "status": "done"
    },
@@ -3244,6 +3244,12 @@
    },
    "k1aranukinuki": {
     "crawled_at": "2026-12-21T13:13:22+09:00",
+    "feed_posts": 1,
+    "pages": 2,
+    "status": "done"
+   },
+   "kage_ninnin4545": {
+    "crawled_at": "2026-12-26T22:12:29+09:00",
     "feed_posts": 1,
     "pages": 2,
     "status": "done"
@@ -3370,7 +3376,7 @@
    },
    "kuroteapi": {
     "crawled_at": "2026-12-20T02:14:43+09:00",
-    "feed_posts": 3,
+    "feed_posts": 4,
     "pages": 16,
     "status": "done"
    },
@@ -3431,6 +3437,12 @@
    "l3MJ9ztWQ132698": {
     "crawled_at": "2026-12-23T12:13:46+09:00",
     "feed_posts": 7,
+    "pages": 2,
+    "status": "done"
+   },
+   "l8w3m": {
+    "crawled_at": "2026-12-26T22:12:29+09:00",
+    "feed_posts": 1,
     "pages": 2,
     "status": "done"
    },
@@ -4570,7 +4582,7 @@
    },
    "sushmitasarkars": {
     "crawled_at": "2026-12-20T20:21:27+09:00",
-    "feed_posts": 2,
+    "feed_posts": 3,
     "pages": 3,
     "status": "done"
    },
@@ -4588,7 +4600,7 @@
    },
    "tRh3DgrVJQSaR2T": {
     "crawled_at": "2026-12-20T01:20:23+09:00",
-    "feed_posts": 61,
+    "feed_posts": 62,
     "pages": 31,
     "status": "done"
    },
@@ -4991,12 +5003,12 @@
   "observed_at": "2026-12-14T10:21:25+09:00",
   "reads_left_minute": null,
   "reads_left_today": null,
-  "used": 59,
+  "used": 64,
   "utc_day": "2026-12-26"
  },
  "errors": [],
  "excluded_counts": {
-  "foreign": 1768,
+  "foreign": 1775,
   "minor": 280,
   "phrase": 0,
   "voyeur": 82
@@ -5004,38 +5016,31 @@
  "pending": {},
  "queries": {
   "gofile": {
-   "last_new": 23,
+   "last_new": 17,
    "next_search_after": null,
    "paging": null,
    "query": "(url:gofile.io OR \"gofile.io/d\") -is:retweet",
-   "since_id": "2136797834288718109"
+   "since_id": "2136812026693362114"
   }
  },
  "run": {
-  "account_calls": 0,
+  "account_calls": 2,
   "allowance": 40,
   "closed": true,
   "forward_done": true,
-  "id": "20261226T121729Z-f5d742",
-  "new_posts": 0,
-  "pages": 4,
+  "id": "20261226T131215Z-d86c6e",
+  "new_posts": 9,
+  "pages": 3,
   "recounted": [],
-  "round": 4,
-  "search_new": 23,
+  "round": 5,
+  "search_new": 17,
   "searched": true,
-  "started_at": "2026-12-26T21:17:29+09:00",
+  "started_at": "2026-12-26T22:12:15+09:00",
   "sweep_done": true,
-  "used": 4
+  "used": 5
  },
  "stats": {
   "runs": [
-   {
-    "id": "20261224T111814Z-a9576c",
-    "new_posts": 26,
-    "search_new": 35,
-    "started_at": "2026-12-24T20:18:14+09:00",
-    "used": 6
-   },
    {
     "id": "20261224T121547Z-b056ef",
     "new_posts": 0,
@@ -5364,6 +5369,13 @@
     "search_new": 23,
     "started_at": "2026-12-26T21:17:29+09:00",
     "used": 4
+   },
+   {
+    "id": "20261226T131215Z-d86c6e",
+    "new_posts": 9,
+    "search_new": 17,
+    "started_at": "2026-12-26T22:12:15+09:00",
+    "used": 5
    }
   ]
  },
